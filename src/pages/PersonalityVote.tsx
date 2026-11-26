@@ -12,6 +12,7 @@ import {
   type PersonalityTrait,
   type SharedPersonalityCard,
 } from '../lib/personalityApi.ts';
+import { hasAfterVote, rememberAfterVote } from '../lib/afterVoteSession.ts';
 import { personalityPath } from '../lib/personalityLinks.ts';
 
 type Load =
@@ -209,7 +210,7 @@ export function PersonalityVote() {
   const [reloadKey, setReloadKey] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(() => (shareCode ? hasAfterVote(shareCode) : false));
   const [edge, setEdge] = useState<EdgeState>(null);
   const [error, setError] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -229,6 +230,12 @@ export function PersonalityVote() {
 
   if (!isShareCode(shareCode)) {
     return <VoteEdgeCase kind="unavailable" askHref="/live-check" />;
+  }
+
+  const askOwn = () => navigate('/live-check');
+
+  if (sent) {
+    return <AfterVote onFindOut={askOwn} />;
   }
 
   if (load.kind === 'loading') {
@@ -259,8 +266,6 @@ export function PersonalityVote() {
   }
 
   const { card, traits } = load;
-  const toLanding = () => navigate('/');
-  const askOwn = () => navigate('/live-check');
 
   const edgeKind: EdgeState =
     edge ??
@@ -274,27 +279,6 @@ export function PersonalityVote() {
 
   if (edgeKind) {
     return <VoteEdgeCase kind={edgeKind} onAsk={askOwn} />;
-  }
-
-  if (sent) {
-    return (
-      <AfterVote
-        title="Sent. Anonymously."
-        subtitle="They'll never know it was you."
-        seeResults={{
-          label: 'See what others are saying',
-          sub: "Nobody ever knows it's you",
-          onClick: toLanding,
-        }}
-        yourTurn={{
-          label: 'Your Turn',
-          sub: 'Find out what your friends say about you',
-          onClick: askOwn,
-        }}
-        onDismiss={toLanding}
-        dismissLabel="Not now"
-      />
-    );
   }
 
   const toggle = (id: string) => {
@@ -312,6 +296,7 @@ export function PersonalityVote() {
     setSending(false);
     switch (result.kind) {
       case 'ok':
+        rememberAfterVote(shareCode);
         setSent(true);
         break;
       case 'conflict':

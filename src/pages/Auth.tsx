@@ -5,7 +5,7 @@ import { isLoggedIn } from '../lib/authStore.ts';
 import { saveAuthNext, takeAuthNext } from '../lib/authRedirect.ts';
 
 const PHONE_RE = /^[6-9]\d{9}$/;
-const RESEND_SECONDS = 120;
+const RESEND_SECONDS = 60;
 
 const ui = {
   accent: '#D02E62',
@@ -18,7 +18,7 @@ const ui = {
   mintTitle: '#1F5C3A',
   mintBody: '#3D6B52',
   border: 'rgba(27, 20, 24, 0.14)',
-  heading: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  heading: "'Bricolage Grotesque Bold', 'Outfit', sans-serif",
   body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
 };
 
@@ -31,13 +31,14 @@ function ShieldIcon() {
         strokeWidth="1.7"
         strokeLinejoin="round"
       />
-      <path
-        d="M9.2 12.1l1.8 1.8 3.8-3.9"
-        stroke={ui.mintTitle}
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    </svg>
+  );
+}
+
+function BackIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M15 5l-7 7 7 7" stroke={ui.ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -279,34 +280,36 @@ export function Auth() {
         type="button"
         aria-label="Back"
         onClick={() => navigate(-1)}
-        style={{ alignSelf: 'flex-start', background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: ui.ink, padding: 0, lineHeight: 1 }}
+        style={{ alignSelf: 'flex-start', background: 'none', border: 'none', cursor: 'pointer', color: ui.ink, padding: '4px 4px 4px 0', lineHeight: 0 }}
       >
-        ‹
+        <BackIcon />
       </button>
-      <h1 style={{ margin: '18px 0 14px', fontFamily: ui.heading, fontSize: 30, fontWeight: 800, letterSpacing: -0.6 }}>
+      <h1 style={{ margin: '16px 0 8px', fontFamily: ui.heading, fontSize: 34, fontWeight: 700, letterSpacing: -0.8, lineHeight: 1.05 }}>
         You&apos;re one step away
       </h1>
+      <p style={{ margin: '0 0 18px', fontSize: 16, color: ui.muted, lineHeight: 1.35 }}>
+        Find out if you&apos;re with the crowd.
+      </p>
 
       <div
         style={{
           background: ui.mint,
-          borderRadius: 22,
-          padding: '16px 18px',
+          borderRadius: 16,
+          padding: '14px 16px',
           display: 'flex',
           gap: 12,
           alignItems: 'flex-start',
-          marginBottom: 4,
         }}
       >
         <span style={{ flexShrink: 0, marginTop: 1 }}>
           <ShieldIcon />
         </span>
         <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: ui.mintTitle, lineHeight: 1.25 }}>
-            Private and anonymous. Always.
+          <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: ui.mintTitle, lineHeight: 1.3 }}>
+            They&apos;ll never know it&apos;s you.
           </p>
-          <p style={{ margin: '4px 0 0', fontSize: 13, fontWeight: 500, color: ui.mintBody, lineHeight: 1.4 }}>
-            Signing up never reveals what you picked. Not to them, not to anyone.
+          <p style={{ margin: '2px 0 0', fontSize: 13.5, fontWeight: 500, color: ui.mintBody, lineHeight: 1.35 }}>
+            Not your number. Not what you picked.
           </p>
         </div>
       </div>
@@ -376,13 +379,35 @@ export function Auth() {
           )}
         </div>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15, color: ui.ink, cursor: 'pointer' }}>
+        <label style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12, fontSize: 16, fontWeight: 600, color: ui.ink, cursor: 'pointer' }}>
           <input
             type="checkbox"
             checked={adult}
             onChange={(e) => setAdult(e.target.checked)}
-            style={{ width: 20, height: 20, accentColor: ui.accent }}
+            style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }}
           />
+          <span
+            aria-hidden="true"
+            style={{
+              width: 22,
+              height: 22,
+              flexShrink: 0,
+              borderRadius: 6,
+              boxSizing: 'border-box',
+              background: adult ? ui.accent : '#fff',
+              border: adult ? 'none' : '1.6px solid rgba(27, 20, 24, 0.28)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#fff',
+            }}
+          >
+            {adult && (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12.5l4.2 4.2L19 7.5" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </span>
           I&apos;m 18 or older
         </label>
 
@@ -397,16 +422,16 @@ export function Auth() {
         <button type="submit" disabled={busy} style={primaryBtn(busy)}>
           {busy ? 'Sending…' : 'Send code'}
         </button>
-        <p style={{ margin: 0, fontSize: 12, color: ui.muted, textAlign: 'center', lineHeight: 1.45 }}>
+        <p style={{ margin: 0, fontSize: 13, color: ui.muted, textAlign: 'center', lineHeight: 1.45 }}>
           By signing up you agree to the{' '}
           <Link to="/terms" style={{ color: ui.accent, fontWeight: 600, textDecoration: 'none' }}>
             Terms
           </Link>{' '}
           and{' '}
-          <Link to="/policy" style={{ color: ui.accent, fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/policy" style={{ color: ui.accent, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
             Privacy policy
           </Link>
-          , and to get messages from Yakku on SMS and WhatsApp.
+          .
         </p>
       </form>
     </Shell>

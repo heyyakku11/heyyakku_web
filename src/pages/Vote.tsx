@@ -10,8 +10,6 @@ import {
   pickedLabel,
 } from '../components/VoteCard.tsx';
 import { VoteEdgeCase } from '../components/VoteEdgeCase.tsx';
-import { isLoggedIn } from '../lib/authStore.ts';
-import { saveAuthNext } from '../lib/authRedirect.ts';
 import {
   fetchSharedContent,
   getVotePhase,
@@ -20,7 +18,7 @@ import {
   type SharedContentDto,
   type VoteChoice,
 } from '../lib/pollApi.ts';
-import { voteResultPath } from '../lib/voteLinks.ts';
+import { hasAfterVote, rememberAfterVote } from '../lib/afterVoteSession.ts';
 
 type LoadState = { kind: 'loading' } | { kind: 'not-found' } | { kind: 'error' } | { kind: 'ok'; content: SharedContentDto };
 type VoteStep = 'pick' | 'reason';
@@ -212,7 +210,7 @@ export function Vote() {
   const [selected, setSelected] = useState<string | null>(null);
   const [customAnswer, setCustomAnswer] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [voted, setVoted] = useState(false);
+  const [voted, setVoted] = useState(() => (shareCode ? hasAfterVote(shareCode) : false));
   const [edge, setEdge] = useState<EdgeState>(null);
   const [reason, setReason] = useState('');
   const [voteError, setVoteError] = useState<string | null>(null);
@@ -231,6 +229,14 @@ export function Vote() {
 
   if (!isShareCode(shareCode)) {
     return <VoteEdgeCase kind="unavailable" />;
+  }
+
+  const askOwn = () => navigate('/live-check');
+
+  // Kept for this tab, including after Back from Find out.
+  if (voted) {
+    const expiresAt = state.kind === 'ok' ? state.content.expiresAt : null;
+    return <AfterVote expiresAt={expiresAt} onFindOut={askOwn} />;
   }
 
   if (state.kind === 'loading') {
@@ -263,17 +269,6 @@ export function Vote() {
   const { content } = state;
   const phase = getVotePhase(content);
   const background = cardBackground(content.check?.backgroundColor);
-  const toLanding = () => navigate('/');
-  const askOwn = () => navigate('/live-check');
-  const resultPath = voteResultPath(shareCode);
-  const seeWhatOthers = () => {
-    if (isLoggedIn()) {
-      navigate(resultPath);
-      return;
-    }
-    saveAuthNext(resultPath);
-    navigate(`/auth?next=${encodeURIComponent(resultPath)}`);
-  };
 
   const reportFlow = (
     <ReportCardFlow
@@ -303,28 +298,6 @@ export function Vote() {
     return <VoteEdgeCase kind={edgeKind} onAsk={askOwn} />;
   }
 
-  // Fresh vote this session → confirmation CTAs (Not now / See others / Your Turn).
-  if (voted) {
-    return (
-      <AfterVote
-        title="Sent. Anonymously."
-        subtitle="They'll never know it was you."
-        seeResults={{
-          label: 'See what others are saying',
-          sub: "Nobody ever knows it's you",
-          onClick: seeWhatOthers,
-        }}
-        yourTurn={{
-          label: 'Your Turn',
-          sub: 'Find out what your friends say about you',
-          onClick: askOwn,
-        }}
-        onDismiss={toLanding}
-        dismissLabel="Not now"
-      />
-    );
-  }
-
   const buildChoice = (): VoteChoice | null => {
     const custom = customAnswer.trim();
     if (selected === CUSTOM_ID) return custom ? { customAnswer: custom } : null;
@@ -347,6 +320,7 @@ export function Vote() {
     setSubmitting(false);
     switch (result.kind) {
       case 'ok':
+        rememberAfterVote(shareCode);
         setVoted(true);
         break;
       case 'auth-required':

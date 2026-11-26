@@ -3,6 +3,23 @@
    Matches coat-local-63039650.figma.site
    ========================================================================== */
 
+/* Local variable font. The comma in the filename must stay inside the quoted url. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/fonts/BricolageGrotesque-VariableFont_opsz,wdth,wght.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque Bold';
+  src: url('/fonts/BricolageGrotesque-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Colors from design tokens */
   --color-primary: #7C65C1;

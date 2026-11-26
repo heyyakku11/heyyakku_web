@@ -8,11 +8,10 @@ import {
   QUESTION_MAX,
   type CreatedPoll,
 } from '../lib/pollCreateApi.ts';
-import { CardShareScreen, ShareDestinationRow } from '../components/CardShareScreen.tsx';
+import { CardLiveScreen, CardShareScreen } from '../components/CardShareScreen.tsx';
 import { DEFAULT_CARD_THEME } from '../lib/defaultCardTheme.ts';
 import { authPathFor, ensureAuthSession } from '../lib/sessionAuth.ts';
 import { voteAbsoluteUrl } from '../lib/voteLinks.ts';
-import { androidStoreUrl, iosStoreUrl, mobilePlatform } from '../lib/openApp.ts';
 
 type Phase = 'edit' | 'guess' | 'share' | 'done';
 
@@ -35,8 +34,6 @@ const ui = {
   mutedMauve: '#D0C6C8',
   grey600: '#757575',
   gold: '#FFC93C',
-  mint: '#E3F6EA',
-  mintInk: '#1E5B3A',
   error: '#FF5252',
   heading: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
   body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -225,11 +222,6 @@ function GuessSticker({ text, angle }: { text: string; angle: number }) {
       {text}
     </div>
   );
-}
-
-function openStore() {
-  const platform = mobilePlatform();
-  window.open(platform === 'ios' ? iosStoreUrl : androidStoreUrl, '_blank', 'noopener,noreferrer');
 }
 
 function LinkIcon({ size = 13 }: { size?: number }) {
@@ -440,60 +432,12 @@ export function CreatePoll() {
   }
 
   if (phase === 'done' && poll) {
-    const url = voteAbsoluteUrl(poll.shareCode);
     return (
-      <Shell bg={ui.cream}>
-        <div style={{ padding: '36px 22px 28px', display: 'flex', flexDirection: 'column', flex: 1, gap: 16 }}>
-          <div
-            aria-hidden="true"
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: '50%',
-              background: ui.mint,
-              color: ui.mintInk,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 30,
-              fontWeight: 800,
-            }}
-          >
-            ✓
-          </div>
-          <h1 style={{ margin: 0, fontFamily: ui.heading, fontSize: 30, fontWeight: 800, letterSpacing: -0.6, lineHeight: 1.15 }}>
-            Sent. Votes are on the way.
-          </h1>
-          <p style={{ margin: '8px 0 0', fontSize: 14, fontWeight: 700, color: ui.muted }}>Share with more friends</p>
-          <ShareDestinationRow url={url} question={poll.question} />
-          <div style={{ flex: 1 }} />
-          <button
-            type="button"
-            onClick={openStore}
-            style={{
-              width: '100%',
-              height: 52,
-              border: 'none',
-              borderRadius: 999,
-              background: ui.accent,
-              color: '#fff',
-              fontWeight: 700,
-              fontSize: 16,
-              cursor: 'pointer',
-              fontFamily: ui.body,
-            }}
-          >
-            Get Yakku
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/live-check')}
-            style={{ background: 'none', border: 'none', color: ui.muted, fontWeight: 700, cursor: 'pointer', padding: 8, fontFamily: ui.body }}
-          >
-            Stay on the web
-          </button>
-        </div>
-      </Shell>
+      <CardLiveScreen
+        url={voteAbsoluteUrl(poll.shareCode)}
+        question={poll.question}
+        onStay={() => navigate('/')}
+      />
     );
   }
 
@@ -504,7 +448,6 @@ export function CreatePoll() {
         preview={<PreviewCard poll={poll} />}
         url={url}
         question={poll.question}
-        onBack={() => setPhase('guess')}
         onContinue={() => setPhase('done')}
       />
     );
@@ -1035,15 +978,15 @@ function PreviewCard({ poll }: { poll: CreatedPoll }) {
   return (
     <div
       style={{
-        transform: 'rotate(-0.05rad)',
+        transform: 'rotate(-4deg)',
         background: cardBg,
-        borderRadius: 24,
-        border: `1.5px solid ${ui.ink}`,
-        boxShadow: `0 6px 0 ${ui.ink}`,
-        padding: '16px 16px 18px',
+        borderRadius: 28,
+        border: `2.5px solid ${ui.ink}`,
+        boxShadow: `6px 8px 0 ${ui.ink}`,
+        padding: '18px 16px 16px',
         boxSizing: 'border-box',
         width: '100%',
-        maxWidth: 300,
+        maxWidth: 320,
         margin: '8px auto 0',
       }}
     >
@@ -1063,15 +1006,15 @@ function PreviewCard({ poll }: { poll: CreatedPoll }) {
         </span>
         <span
           style={{
-            transform: 'rotate(0.07rad)',
+            transform: 'rotate(6deg)',
             background: '#fff',
-            border: `1px solid ${ui.ink}`,
-            borderRadius: 6,
-            boxShadow: `0 2px 0 ${ui.ink}`,
+            border: `1.5px solid ${ui.ink}`,
+            borderRadius: 8,
             padding: '4px 8px',
-            fontFamily: ui.script,
+            fontFamily: "'Caveat', cursive",
+            fontWeight: 700,
             color: theme.labelColor,
-            fontSize: 11,
+            fontSize: 13,
             lineHeight: 1.15,
             textAlign: 'center',
             whiteSpace: 'pre-line',
@@ -1206,7 +1149,7 @@ function PreviewCard({ poll }: { poll: CreatedPoll }) {
           gap: 8,
           fontSize: 15,
           fontWeight: 800,
-          boxShadow: '0 2.5px 0 rgba(208, 46, 98, 0.8)',
+          boxShadow: '0 4px 0 #E2186A',
         }}
       >
         <LinkIcon />

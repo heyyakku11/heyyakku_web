@@ -21,6 +21,7 @@ const ui = {
   yellow: '#F5C518',
   pink: '#E84A7F',
   heading: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  display: "'Bricolage Grotesque Bold', 'Outfit', sans-serif",
   body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   script: "'Pacifico', cursive",
 };
@@ -151,39 +152,44 @@ function ComparisonCard({ same, against, total }: { same: number; against: numbe
   );
 }
 
+function ClockBadge() {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        width: 40,
+        height: 40,
+        borderRadius: '50%',
+        background: ui.yellow,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={ui.ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="8.25" />
+        <path d="M12 7.5V12.2L14.8 14" />
+      </svg>
+    </span>
+  );
+}
+
 function PendingCard() {
   return (
     <div
       style={{
         background: ui.night,
         borderRadius: 28,
-        padding: '22px 20px',
+        padding: '22px 20px 24px',
         color: '#fff',
         boxSizing: 'border-box',
       }}
     >
-      <div
-        aria-hidden="true"
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: '50%',
-          background: ui.yellow,
-          color: ui.ink,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 18,
-          fontWeight: 800,
-          marginBottom: 14,
-        }}
-      >
-        ⏱
-      </div>
-      <h1 style={{ margin: 0, fontFamily: ui.heading, fontSize: 26, fontWeight: 800, letterSpacing: -0.5, lineHeight: 1.15 }}>
+      <ClockBadge />
+      <h1 style={{ margin: '16px 0 0', fontFamily: ui.display, fontSize: 28, fontWeight: 700, letterSpacing: -0.6, lineHeight: 1.1 }}>
         Your score is on the way
       </h1>
-      <p style={{ margin: '8px 0 0', fontSize: 15, color: 'rgba(255,255,255,0.55)' }}>We&apos;ll notify you.</p>
+      <p style={{ margin: '8px 0 0', fontSize: 16, color: 'rgba(255,255,255,0.55)' }}>We&apos;ll notify you.</p>
     </div>
   );
 }
@@ -196,24 +202,23 @@ function YourTurnCard({ onPick }: { onPick: () => void }) {
       style={{
         width: '100%',
         textAlign: 'left',
-        background: ui.accent,
-        border: '2.5px solid #111',
+        background: '#E2186A',
+        border: '2px solid #161616',
         borderRadius: 28,
-        padding: '18px 18px 16px',
+        padding: '16px 18px 18px',
         color: '#fff',
         cursor: 'pointer',
         fontFamily: ui.body,
-        boxShadow: '4px 4px 0 #111',
         boxSizing: 'border-box',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontFamily: ui.script, fontSize: 22 }}>Your turn</span>
-        <span aria-hidden="true" style={{ fontSize: 22, fontWeight: 700 }}>
+        <span style={{ fontFamily: "'Caveat', cursive", fontSize: 28, lineHeight: 1, fontWeight: 700 }}>Your turn</span>
+        <span aria-hidden="true" style={{ fontSize: 26, fontWeight: 500, lineHeight: 1 }}>
           ›
         </span>
       </div>
-      <p style={{ margin: '10px 0 16px', fontFamily: ui.heading, fontSize: 24, fontWeight: 800, lineHeight: 1.15, letterSpacing: -0.4 }}>
+      <p style={{ margin: '8px 0 16px', fontFamily: ui.display, fontSize: 26, fontWeight: 700, lineHeight: 1.12, letterSpacing: -0.5 }}>
         What would your friends say about you?
       </p>
       <span
@@ -223,9 +228,9 @@ function YourTurnCard({ onPick }: { onPick: () => void }) {
           background: '#fff',
           color: ui.ink,
           borderRadius: 999,
-          padding: '10px 16px',
+          padding: '11px 18px',
           fontWeight: 700,
-          fontSize: 14,
+          fontSize: 15,
         }}
       >
         Pick a question
@@ -312,8 +317,8 @@ export function VoteResult() {
 
   return (
     <Shell>
-      <span style={{ fontFamily: ui.heading, fontSize: 22, fontWeight: 800 }}>
-        Yakku<span style={{ color: ui.accent }}>.</span>
+      <span style={{ fontFamily: ui.display, fontSize: 26, fontWeight: 700, letterSpacing: -0.4 }}>
+        Yakku.
       </span>
 
       {unlocked && stats ? (

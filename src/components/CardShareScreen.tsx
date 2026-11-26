@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
+import { androidStoreUrl, iosStoreUrl, mobilePlatform } from '../lib/openApp.ts';
 
 /** Mirrors YakkuPalette + card_share_screen / share_destinations.dart */
 const ui = {
@@ -6,13 +7,13 @@ const ui = {
   ink: '#21191D',
   raspberry: '#D02E62',
   white: '#FFFFFF',
-  charcoal: '#1B1418',
+  charcoal: '#161616',
   whatsapp: '#25D366',
   snapchat: '#FFFC00',
   facebook: '#1877F2',
   muted: 'rgba(33, 25, 29, 0.55)',
   body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  heading: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  heading: "'Bricolage Grotesque Bold', 'Outfit', sans-serif",
 };
 
 async function copyLink(url: string): Promise<boolean> {
@@ -40,7 +41,7 @@ function shareFacebook(url: string) {
   window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
 }
 
-function Icon({ size, children }: { size: number; children: ReactNode }) {
+function Glyph({ size, children }: { size: number; children: ReactNode }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       {children}
@@ -48,37 +49,33 @@ function Icon({ size, children }: { size: number; children: ReactNode }) {
   );
 }
 
-/** Font Awesome–style glyphs at the same 24px the app uses. */
-const icons = {
-  chevronLeft: (
-    <Icon size={18}>
-      <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
-    </Icon>
-  ),
+/** Official brand marks (Simple Icons), drawn in the circle's icon color. */
+const glyphs = {
   instagram: (
-    <Icon size={24}>
-      <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2zm-.2 2A3.6 3.6 0 004 7.6v8.8A3.6 3.6 0 007.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6A3.6 3.6 0 0016.4 4H7.6zm9.65 1.5a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5zM12 7a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6z" />
-    </Icon>
+    <Glyph size={26}>
+      <path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" />
+    </Glyph>
   ),
   whatsapp: (
-    <Icon size={24}>
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-    </Icon>
+    <Glyph size={28}>
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+    </Glyph>
   ),
   snapchat: (
-    <Icon size={24}>
-      <path d="M12.148.502c2.208 0 3.766 1.598 3.937 3.795.047.59.09 1.19.136 1.775.031.39.145.563.48.74.27.144.62.277.988.422.783.31 1.66.68 1.66 1.66 0 .43-.26.74-.74.98-.12.06-.25.15-.25.29 0 .16.18.3.36.42.86.53 2.06 1.27 1.57 2.5-.28.68-1.02.98-2.13 1.05-.42.03-.74.15-.92.45-.34.54-1.01 1.45-2.84 1.45-.25 0-.5-.02-.76-.04-.17.39-.56.95-1.76 1.13v1.56h-1.6v-1.54c-1.2-.18-1.59-.74-1.76-1.13-.26.02-.51.04-.76.04-1.83 0-2.5-.91-2.84-1.45-.18-.3-.5-.42-.92-.45-1.11-.07-1.85-.37-2.13-1.05-.49-1.23.71-1.97 1.57-2.5.18-.12.36-.26.36-.42 0-.14-.13-.23-.25-.29-.48-.24-.74-.55-.74-.98 0-.98.88-1.35 1.66-1.66.37-.145.72-.278.99-.422.33-.177.45-.35.48-.74.04-.585.09-1.185.13-1.775C8.38 2.1 9.94.502 12.148.502z" />
-    </Icon>
+    <Glyph size={28}>
+      <path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z" />
+    </Glyph>
   ),
-  facebookF: (
-    <Icon size={22}>
-      <path d="M15.12 7.5H13V5.75c0-.55.36-.68.61-.68H15V2.5h-2.29C10.1 2.5 9.5 4.1 9.5 5.55V7.5H7.75v2.75H9.5V17.5h3.5v-7.25H15l.12-2.75z" />
-    </Icon>
+  facebook: (
+    <Glyph size={26}>
+      <path d="M14.2 8.2h-1.7V6.9c0-.48.32-.58.54-.58h1.16V4.2h-2.05c-2.16 0-2.7 1.6-2.7 3.05v.95H8.1v2.5h1.35V20h3.05v-9.3h1.85l.2-2.5h-2.05z" />
+    </Glyph>
   ),
   link: (
-    <Icon size={22}>
-      <path d="M3.9 12a5 5 0 017.07-7.07l1.41 1.41-1.41 1.41A3 3 0 105.3 13.7l1.41 1.41A5 5 0 013.9 12zm4.24 1.41l1.41-1.41a3 3 0 004.24-4.24l1.41-1.41a5 5 0 11-7.07 7.07l-.001-.001zM10.59 13.41l2.83-2.83 1.41 1.41-2.83 2.83-1.41-1.41z" />
-    </Icon>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   ),
 };
 
@@ -93,14 +90,13 @@ type Destination = {
   run: (url: string, question: string) => void | Promise<void>;
 };
 
-/** App standardShareDestinations — circle 52, icon 24, column 66. */
 const DESTINATIONS: Destination[] = [
   {
     key: 'instagram',
     label: 'Instagram',
-    bg: 'linear-gradient(to top right, #FEDA75, #D62976, #4F5BD5)',
+    bg: 'linear-gradient(135deg, #FEDA75 0%, #FA7E1E 28%, #D62976 58%, #962FBF 82%, #4F5BD5 100%)',
     iconColor: ui.white,
-    icon: icons.instagram,
+    icon: glyphs.instagram,
     run: (url, question) => shareNative(url, question),
   },
   {
@@ -108,7 +104,7 @@ const DESTINATIONS: Destination[] = [
     label: 'WhatsApp',
     bg: ui.whatsapp,
     iconColor: ui.white,
-    icon: icons.whatsapp,
+    icon: glyphs.whatsapp,
     run: (url, question) => shareWhatsApp(url, question),
   },
   {
@@ -116,7 +112,7 @@ const DESTINATIONS: Destination[] = [
     label: 'Snapchat',
     bg: ui.snapchat,
     iconColor: '#000',
-    icon: icons.snapchat,
+    icon: glyphs.snapchat,
     run: (url, question) => shareNative(url, question),
   },
   {
@@ -124,7 +120,7 @@ const DESTINATIONS: Destination[] = [
     label: 'Facebook',
     bg: ui.facebook,
     iconColor: ui.white,
-    icon: icons.facebookF,
+    icon: glyphs.facebook,
     run: (url) => shareFacebook(url),
   },
   {
@@ -132,12 +128,16 @@ const DESTINATIONS: Destination[] = [
     label: 'Copy link',
     bg: ui.charcoal,
     iconColor: ui.white,
-    icon: icons.link,
+    icon: glyphs.link,
     run: async (url) => {
       await copyLink(url);
     },
   },
 ];
+
+function SpinKeyframes() {
+  return <style>{`@keyframes card-share-spin { to { transform: rotate(360deg); } }`}</style>;
+}
 
 export function ShareDestinationRow({
   url,
@@ -152,14 +152,7 @@ export function ShareDestinationRow({
   const [copied, setCopied] = useState(false);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        width: '100%',
-      }}
-    >
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%', gap: 4 }}>
       {DESTINATIONS.map((d) => {
         const label = d.key === 'copy' && copied ? 'Copied' : d.label;
         return (
@@ -180,8 +173,8 @@ export function ShareDestinationRow({
               });
             }}
             style={{
-              width: 66,
-              flex: '0 0 66px',
+              flex: '1 1 0',
+              minWidth: 0,
               background: 'none',
               border: 'none',
               padding: 0,
@@ -192,12 +185,12 @@ export function ShareDestinationRow({
           >
             <span
               style={{
-                width: 52,
-                height: 52,
+                width: 56,
+                height: 56,
                 borderRadius: '50%',
                 background: d.bg,
                 color: d.iconColor,
-                display: 'inline-flex',
+                display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 margin: '0 auto',
@@ -223,11 +216,12 @@ export function ShareDestinationRow({
             <span
               style={{
                 display: 'block',
-                marginTop: 7,
+                marginTop: 8,
                 fontSize: 11,
                 fontWeight: 600,
                 color: ui.ink,
                 lineHeight: 1.2,
+                textAlign: 'center',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -244,51 +238,54 @@ export function ShareDestinationRow({
 
 function StoryButton({ onClick }: { onClick: () => void }) {
   return (
-    <div style={{ borderRadius: 999, boxShadow: `0 4px 0 ${ui.ink}` }}>
-      <button
-        type="button"
-        onClick={onClick}
-        style={{
-          width: '100%',
-          height: 54,
-          border: 'none',
-          borderRadius: 999,
-          background: ui.raspberry,
-          color: ui.white,
-          fontFamily: ui.body,
-          fontSize: 16,
-          fontWeight: 800,
-          cursor: 'pointer',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 10,
-        }}
-      >
-        {icons.instagram}
-        Share to Instagram Story
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        width: '100%',
+        height: 56,
+        border: 'none',
+        borderRadius: 999,
+        background: ui.raspberry,
+        color: ui.white,
+        fontFamily: ui.body,
+        fontSize: 16,
+        fontWeight: 700,
+        cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10,
+      }}
+    >
+      <Glyph size={22}>
+        <path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" />
+      </Glyph>
+      Share to Instagram Story
+    </button>
   );
 }
 
+function openStore() {
+  const platform = mobilePlatform();
+  window.open(platform === 'ios' ? iosStoreUrl : androidStoreUrl, '_blank', 'noopener,noreferrer');
+}
+
 /**
- * Web counterpart of app CardShareScreen:
- * back → preview → Instagram Story CTA → destination row → Continue.
+ * Card preview, Instagram Story button, and brand share row.
+ * No back control and no Continue button; sharing moves the flow forward.
  */
 export function CardShareScreen({
   preview,
   url,
   question,
   title,
-  onBack,
   onContinue,
 }: {
   preview: ReactNode;
   url: string;
   question: string;
   title?: string;
-  onBack: () => void;
   onContinue: () => void;
 }) {
   const shell: CSSProperties = {
@@ -302,7 +299,7 @@ export function CardShareScreen({
 
   return (
     <div style={shell}>
-      <style>{`@keyframes card-share-spin { to { transform: rotate(360deg); } }`}</style>
+      <SpinKeyframes />
       <div
         style={{
           width: '100%',
@@ -311,39 +308,17 @@ export function CardShareScreen({
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
+          padding: '22px 18px 24px',
         }}
       >
-        {/* App: EdgeInsets.fromLTRB(8, 6, 8, 0) + chevron 18 */}
-        <div style={{ padding: '6px 8px 0', alignSelf: 'flex-start' }}>
-          <button
-            type="button"
-            aria-label="Back"
-            onClick={onBack}
-            style={{
-              width: 40,
-              height: 40,
-              border: 'none',
-              background: 'transparent',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: ui.ink,
-              padding: 0,
-            }}
-          >
-            {icons.chevronLeft}
-          </button>
-        </div>
-
         {title ? (
           <p
             style={{
-              margin: '0 20px 4px',
+              margin: '0 0 8px',
               textAlign: 'center',
               fontFamily: ui.heading,
               fontSize: 28,
-              fontWeight: 900,
+              fontWeight: 700,
               letterSpacing: -0.8,
               color: ui.ink,
             }}
@@ -352,7 +327,6 @@ export function CardShareScreen({
           </p>
         ) : null}
 
-        {/* App: Expanded + SingleChildScrollView padding h22 v12 */}
         <div
           style={{
             flex: 1,
@@ -360,46 +334,138 @@ export function CardShareScreen({
             alignItems: 'center',
             justifyContent: 'center',
             overflowY: 'auto',
-            padding: '12px 22px',
+            padding: '8px 6px 16px',
             boxSizing: 'border-box',
           }}
         >
           {preview}
         </div>
 
-        {/* App: padding fromLTRB(18, 8, 18, 0) then 28 gap */}
-        <div style={{ padding: '8px 18px 0' }}>
-          <StoryButton
-            onClick={() => {
-              shareNative(url, question);
-              onContinue();
-            }}
-          />
+        <StoryButton
+          onClick={() => {
+            shareNative(url, question);
+            onContinue();
+          }}
+        />
+
+        <div style={{ height: 22 }} />
+
+        <ShareDestinationRow url={url} question={question} onShared={onContinue} />
+      </div>
+    </div>
+  );
+}
+
+/** After the card is shared: confirmation, share row, and the app download card. */
+export function CardLiveScreen({
+  url,
+  question,
+  onStay,
+}: {
+  url: string;
+  question: string;
+  onStay: () => void;
+}) {
+  return (
+    <div style={{ minHeight: '100dvh', background: ui.cream, fontFamily: ui.body, color: ui.ink, display: 'flex', justifyContent: 'center' }}>
+      <SpinKeyframes />
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 440,
+          minHeight: '100dvh',
+          boxSizing: 'border-box',
+          padding: '36px 22px 28px',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <div
+          aria-hidden="true"
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 16,
+            background: '#D8F3E4',
+            color: '#1B8A45',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12.5l4.2 4.2L19 7.2" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </div>
 
-        <div style={{ height: 28 }} />
+        <h1
+          style={{
+            margin: '18px 0 0',
+            fontFamily: "'Outfit', 'Inter', sans-serif",
+            fontSize: 30,
+            fontWeight: 800,
+            letterSpacing: -0.6,
+            lineHeight: 1.08,
+          }}
+        >
+          Your card is live.
+          <br />
+          Answers are on the way.
+        </h1>
 
-        {/* App: padding fromLTRB(10, 0, 10, 20) */}
-        <div style={{ padding: '0 10px 20px' }}>
-          <ShareDestinationRow url={url} question={question} onShared={onContinue} />
+        <p style={{ margin: '28px 0 14px', textAlign: 'center', fontSize: 15, fontWeight: 700 }}>Share with more friends</p>
+        <ShareDestinationRow url={url} question={question} />
+
+        <div style={{ flex: 1, minHeight: 28 }} />
+
+        <div
+          style={{
+            background: '#fff',
+            borderRadius: 24,
+            padding: '22px 16px 16px',
+            textAlign: 'center',
+            boxShadow: '0 8px 24px rgba(27, 20, 24, 0.06)',
+          }}
+        >
+          <p style={{ margin: 0, fontFamily: ui.heading, fontSize: 20, fontWeight: 700, letterSpacing: -0.3 }}>
+            See your results in the app
+          </p>
+          <p style={{ margin: '6px 0 16px', fontSize: 14, color: ui.muted }}>Get Yakku. Your card is waiting there.</p>
+          <button
+            type="button"
+            onClick={openStore}
+            style={{
+              width: '100%',
+              height: 52,
+              border: 'none',
+              borderRadius: 999,
+              background: ui.raspberry,
+              color: '#fff',
+              fontWeight: 700,
+              fontSize: 16,
+              cursor: 'pointer',
+              fontFamily: ui.body,
+            }}
+          >
+            Get Yakku
+          </button>
         </div>
 
         <button
           type="button"
-          onClick={onContinue}
+          onClick={onStay}
           style={{
             background: 'none',
             border: 'none',
             color: ui.muted,
-            fontWeight: 700,
+            fontWeight: 600,
             cursor: 'pointer',
-            padding: '0 8px 28px',
+            padding: '16px 8px 0',
             fontFamily: ui.body,
-            fontSize: 14,
-            alignSelf: 'center',
+            fontSize: 15,
           }}
         >
-          Continue
+          Stay on the web
         </button>
       </div>
     </div>

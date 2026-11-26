@@ -10,9 +10,8 @@ import {
   type MadeCheck,
   type WeeklyCheck,
 } from '../lib/checkApi.ts';
-import { CardShareScreen, ShareDestinationRow } from '../components/CardShareScreen.tsx';
+import { CardLiveScreen, CardShareScreen } from '../components/CardShareScreen.tsx';
 import { resolveCheckTheme } from '../lib/checkTheme.ts';
-import { androidStoreUrl, iosStoreUrl, mobilePlatform } from '../lib/openApp.ts';
 import { authPathFor, ensureAuthSession } from '../lib/sessionAuth.ts';
 import { voteAbsoluteUrl } from '../lib/voteLinks.ts';
 
@@ -27,8 +26,6 @@ const ui = {
   page: '#FFE8EE',
   gold: '#FFC93C',
   pinkWash: '#F7D5E2',
-  mint: '#E3F6EA',
-  mintInk: '#1E5B3A',
   heading: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
   body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   script: "'Pacifico', cursive",
@@ -54,11 +51,6 @@ function letter(i: number) {
 
 function voteUrl(shareCode: string) {
   return voteAbsoluteUrl(shareCode);
-}
-
-function openStore() {
-  const platform = mobilePlatform();
-  window.open(platform === 'ios' ? iosStoreUrl : androidStoreUrl, '_blank', 'noopener,noreferrer');
 }
 
 function Shell({ bg, children }: { bg: string; children: ReactNode }) {
@@ -217,15 +209,15 @@ function PreviewCard({ made }: { made: MadeCheck }) {
   return (
     <div
       style={{
-        transform: 'rotate(-0.05rad)',
+        transform: 'rotate(-4deg)',
         background: cardBg,
-        borderRadius: 24,
-        border: `1.5px solid ${ui.ink}`,
-        boxShadow: `0 6px 0 ${ui.ink}`,
-        padding: '16px 16px 18px',
+        borderRadius: 28,
+        border: `2.5px solid ${ui.ink}`,
+        boxShadow: `6px 8px 0 ${ui.ink}`,
+        padding: '18px 16px 16px',
         boxSizing: 'border-box',
         width: '100%',
-        maxWidth: 300,
+        maxWidth: 320,
         margin: '8px auto 0',
       }}
     >
@@ -245,15 +237,15 @@ function PreviewCard({ made }: { made: MadeCheck }) {
         </span>
         <span
           style={{
-            transform: 'rotate(0.07rad)',
+            transform: 'rotate(6deg)',
             background: '#fff',
-            border: `1px solid ${ui.ink}`,
-            borderRadius: 6,
-            boxShadow: `0 2px 0 ${ui.ink}`,
+            border: `1.5px solid ${ui.ink}`,
+            borderRadius: 8,
             padding: '4px 8px',
-            fontFamily: ui.script,
+            fontFamily: "'Caveat', cursive",
+            fontWeight: 700,
             color: ui.accent,
-            fontSize: 11,
+            fontSize: 13,
             lineHeight: 1.15,
             textAlign: 'center',
             whiteSpace: 'pre-line',
@@ -325,8 +317,7 @@ function PreviewCard({ made }: { made: MadeCheck }) {
             </span>
             <span
               style={{
-                filter: 'blur(3px)',
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: 600,
                 color: ui.ink,
                 overflow: 'hidden',
@@ -390,7 +381,7 @@ function PreviewCard({ made }: { made: MadeCheck }) {
           gap: 8,
           fontSize: 15,
           fontWeight: 800,
-          boxShadow: '0 2.5px 0 rgba(208, 46, 98, 0.8)',
+          boxShadow: '0 4px 0 #E2186A',
         }}
       >
         <LinkIcon />
@@ -540,72 +531,12 @@ export function CheckCreate() {
   };
 
   if (phase === 'done' && made) {
-    const url = voteUrl(made.shareCode);
     return (
-      <Shell bg={ui.cream}>
-        <div style={{ padding: '36px 22px 28px', display: 'flex', flexDirection: 'column', flex: 1, gap: 16 }}>
-          <div
-            aria-hidden="true"
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: '50%',
-              background: ui.mint,
-              color: ui.mintInk,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 30,
-              fontWeight: 800,
-            }}
-          >
-            ✓
-          </div>
-          <h1 style={{ margin: 0, fontFamily: ui.heading, fontSize: 30, fontWeight: 800, letterSpacing: -0.6, lineHeight: 1.15 }}>
-            Sent. Votes are on the way.
-          </h1>
-          <p style={{ margin: '8px 0 0', fontSize: 14, fontWeight: 700, color: ui.muted }}>Share with more friends</p>
-          <ShareDestinationRow url={url} question={made.question || made.title} />
-          <div style={{ flex: 1 }} />
-          <div
-            style={{
-              background: '#fff',
-              borderRadius: 22,
-              border: '1px solid rgba(27,20,24,0.1)',
-              padding: '18px 16px',
-              boxShadow: '0 8px 24px rgba(27,20,24,0.06)',
-            }}
-          >
-            <p style={{ margin: 0, fontFamily: ui.heading, fontSize: 18, fontWeight: 800 }}>See your results in the app</p>
-            <p style={{ margin: '6px 0 14px', fontSize: 13, color: ui.muted }}>Get Yakku. It opens straight on your card.</p>
-            <button
-              type="button"
-              onClick={openStore}
-              style={{
-                width: '100%',
-                height: 52,
-                border: 'none',
-                borderRadius: 999,
-                background: ui.accent,
-                color: '#fff',
-                fontWeight: 700,
-                fontSize: 16,
-                cursor: 'pointer',
-                fontFamily: ui.body,
-              }}
-            >
-              Get Yakku
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('/live-check')}
-            style={{ background: 'none', border: 'none', color: ui.muted, fontWeight: 700, cursor: 'pointer', padding: 8, fontFamily: ui.body }}
-          >
-            Stay on the web
-          </button>
-        </div>
-      </Shell>
+      <CardLiveScreen
+        url={voteUrl(made.shareCode)}
+        question={made.question || made.title}
+        onStay={() => navigate('/')}
+      />
     );
   }
 
@@ -616,7 +547,6 @@ export function CheckCreate() {
         preview={<PreviewCard made={made} />}
         url={url}
         question={made.question || made.title}
-        onBack={() => setPhase('guess')}
         onContinue={() => setPhase('done')}
       />
     );

@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { resultsLocked, type SharedContentDto } from '../lib/pollApi.ts';
 import { CHECK_STICKER } from '../lib/checkTheme.ts';
@@ -17,6 +17,7 @@ const ui = {
   defaultBg: '#FFD6E0',
   radius: 18,
   heading: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  display: "'Bricolage Grotesque', 'Outfit', sans-serif",
   body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   script: "'Pacifico', cursive",
 };
@@ -45,7 +46,7 @@ export function pickedLabel(content: SharedContentDto, selected: string | null, 
   return opt?.text ?? '';
 }
 
-function Badge({ children, filled = false }: { children: ReactNode; filled?: boolean }) {
+function Badge({ children, filled = false, soft = false }: { children: ReactNode; filled?: boolean; soft?: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -61,12 +62,20 @@ function Badge({ children, filled = false }: { children: ReactNode; filled?: boo
         fontWeight: 700,
         fontFamily: ui.body,
         boxSizing: 'border-box',
-        color: filled ? '#fff' : ui.text,
-        background: filled ? ui.accent : ui.letterBg,
+        color: filled || soft ? (filled ? '#fff' : ui.accent) : ui.text,
+        background: filled ? ui.accent : soft ? ui.accentSoft : ui.letterBg,
       }}
     >
       {children}
     </span>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -108,9 +117,9 @@ function TitleRow({ content }: { content: SharedContentDto }) {
           margin: 0,
           flex: 1,
           minWidth: 0,
-          fontFamily: ui.heading,
-          fontWeight: 800,
-          fontSize: 34,
+          fontFamily: ui.display,
+          fontWeight: 700,
+          fontSize: 30,
           lineHeight: 1.05,
           letterSpacing: -0.8,
           color: ui.ink,
@@ -149,9 +158,9 @@ function Question({ text }: { text: string }) {
     <p
       style={{
         margin: 0,
-        fontFamily: ui.heading,
+        fontFamily: ui.display,
         fontWeight: 700,
-        fontSize: 18,
+        fontSize: 28,
         lineHeight: 1.25,
         letterSpacing: -0.2,
         color: ui.ink,
@@ -163,11 +172,18 @@ function Question({ text }: { text: string }) {
   );
 }
 
-function AnonymousLine({ text = "Anonymous. They'll never know it was you." }: { text?: string }) {
+function AnonymousLine({
+  text = "Anonymous. They'll never know it was you.",
+  pinned = true,
+}: {
+  text?: string;
+  /** When true, the line drops to the bottom of a flex column. */
+  pinned?: boolean;
+}) {
   return (
     <p
       style={{
-        margin: 'auto 0 0',
+        margin: pinned ? 'auto 0 0' : 0,
         paddingTop: 16,
         display: 'flex',
         alignItems: 'center',
@@ -226,6 +242,11 @@ export function VotePickStep({
   const customSelected = selected === CUSTOM_ID;
   const canContinue =
     customSelected ? customAnswer.trim() !== '' : !!selected && selected !== CUSTOM_ID;
+
+  // The composer opens from the "Add your own answer" row; put the cursor in it.
+  useEffect(() => {
+    if (customSelected) customInput.current?.focus();
+  }, [customSelected]);
   const media = content.poll?.media ?? null;
 
   return (
@@ -234,6 +255,7 @@ export function VotePickStep({
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
+        flex: 1,
         minHeight: '100%',
         boxSizing: 'border-box',
         width: '100%',
@@ -269,40 +291,87 @@ export function VotePickStep({
         })}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
-          <input
-            ref={customInput}
-            type="text"
-            value={customAnswer}
-            maxLength={CUSTOM_MAX}
-            placeholder="Write your own answer"
-            aria-label="Write your own answer"
-            onFocus={() => handlers.onSelect(CUSTOM_ID)}
-            onChange={(e) => handlers.onCustomAnswer(e.target.value)}
+      {customSelected ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
+            <input
+              ref={customInput}
+              type="text"
+              value={customAnswer}
+              maxLength={CUSTOM_MAX}
+              placeholder="Write your own answer"
+              aria-label="Write your own answer"
+              onChange={(e) => handlers.onCustomAnswer(e.target.value)}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                height: 52,
+                boxSizing: 'border-box',
+                padding: '0 16px',
+                borderRadius: 14,
+                border: `1.6px solid ${ui.accent}`,
+                background: ui.chip,
+                fontFamily: ui.body,
+                fontSize: 15,
+                fontWeight: 600,
+                color: ui.text,
+                outline: 'none',
+              }}
+            />
+            <button
+              type="button"
+              onClick={handlers.onContinue}
+              disabled={!canContinue}
+              style={{
+                flexShrink: 0,
+                minWidth: 88,
+                height: 52,
+                padding: '0 20px',
+                border: 'none',
+                borderRadius: 14,
+                background: ui.accent,
+                color: '#fff',
+                fontFamily: ui.body,
+                fontSize: 16,
+                fontWeight: 700,
+                opacity: canContinue ? 1 : 0.45,
+                cursor: canContinue ? 'pointer' : 'not-allowed',
+              }}
+            >
+              Vote
+            </button>
+          </div>
+          <span style={{ alignSelf: 'flex-end', fontSize: 12, color: ui.muted }}>
+            {customAnswer.length}/{CUSTOM_MAX}
+          </span>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <button
+            type="button"
+            onClick={() => handlers.onSelect(CUSTOM_ID)}
             style={{
-              flex: 1,
-              minWidth: 0,
-              height: 52,
-              boxSizing: 'border-box',
-              padding: '0 16px',
-              borderRadius: 14,
-              border: `1.6px solid ${customSelected || customAnswer ? ui.accent : 'rgba(27, 20, 24, 0.14)'}`,
-              background: ui.chip,
-              fontFamily: ui.body,
-              fontSize: 15,
-              fontWeight: 600,
-              color: ui.text,
-              outline: 'none',
+              ...rowBase,
+              background: ui.accentSoft,
+              border: `1.5px dotted ${ui.accent}`,
+              color: ui.accent,
+              cursor: 'pointer',
             }}
-          />
+          >
+            <Badge soft>{letter(content.options.length)}</Badge>
+            <span style={{ flex: 1 }}>Add your own answer</span>
+            <PlusIcon />
+          </button>
+        </div>
+      )}
+
+      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {!customSelected && canContinue && (
           <button
             type="button"
             onClick={handlers.onContinue}
-            disabled={!canContinue}
             style={{
-              flexShrink: 0,
-              minWidth: 88,
+              width: '100%',
               height: 52,
               padding: '0 20px',
               border: 'none',
@@ -312,21 +381,14 @@ export function VotePickStep({
               fontFamily: ui.body,
               fontSize: 16,
               fontWeight: 700,
-              opacity: canContinue ? 1 : 0.45,
-              cursor: canContinue ? 'pointer' : 'not-allowed',
+              cursor: 'pointer',
             }}
           >
             Vote
           </button>
-        </div>
-        {(customSelected || customAnswer.length > 0) && (
-          <span style={{ alignSelf: 'flex-end', fontSize: 12, color: ui.muted }}>
-            {customAnswer.length}/{CUSTOM_MAX}
-          </span>
         )}
+        <AnonymousLine pinned={false} />
       </div>
-
-      <AnonymousLine />
     </section>
   );
 }
@@ -352,6 +414,9 @@ export function VoteReasonStep({
   onSkip: () => void;
 }) {
   const heading = cardHeading(content).toUpperCase();
+  const reasonInput = useRef<HTMLTextAreaElement>(null);
+  const [reasonMissing, setReasonMissing] = useState(false);
+  const hasReason = reason.trim() !== '';
 
   return (
     <div
@@ -412,13 +477,18 @@ export function VoteReasonStep({
         </p>
 
         <textarea
+          ref={reasonInput}
           value={reason}
           maxLength={REASON_MAX}
           rows={5}
           disabled={submitting}
           placeholder="You always know what to say when things go wrong"
           aria-label="Optional reason"
-          onChange={(e) => onReason(e.target.value)}
+          aria-invalid={reasonMissing}
+          onChange={(e) => {
+            if (e.target.value.trim() !== '') setReasonMissing(false);
+            onReason(e.target.value);
+          }}
           style={{
             marginTop: 22,
             width: '100%',
@@ -426,7 +496,7 @@ export function VoteReasonStep({
             resize: 'none',
             padding: 16,
             borderRadius: 16,
-            border: '1.5px solid rgba(27, 20, 24, 0.14)',
+            border: `1.5px solid ${reasonMissing ? ui.error : 'rgba(27, 20, 24, 0.14)'}`,
             background: ui.chip,
             fontFamily: ui.body,
             fontSize: 16,
@@ -449,7 +519,15 @@ export function VoteReasonStep({
         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 32 }}>
           <button
             type="button"
-            onClick={onSend}
+            onClick={() => {
+              if (submitting) return;
+              if (!hasReason) {
+                setReasonMissing(true);
+                reasonInput.current?.focus();
+                return;
+              }
+              onSend();
+            }}
             disabled={submitting}
             aria-busy={submitting}
             style={{

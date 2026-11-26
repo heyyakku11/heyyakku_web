@@ -18,6 +18,7 @@ const ui = {
   heading: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
   body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   script: "'Pacifico', cursive",
+  display: "'Bricolage Grotesque Bold', 'Outfit', sans-serif",
 };
 
 function openStore(): void {
@@ -40,7 +41,10 @@ function LiveCheckCard({ check, onAsk }: { check: WeeklyCheck; onAsk: () => void
   const theme = check.theme;
   const heading = (theme.heading || check.title || 'Check').toUpperCase();
   return (
-    <article
+    <button
+      type="button"
+      onClick={onAsk}
+      aria-label={`Ask this: ${check.question}`}
       style={{
         ...cardShell,
         position: 'relative',
@@ -49,13 +53,17 @@ function LiveCheckCard({ check, onAsk }: { check: WeeklyCheck; onAsk: () => void
         boxShadow: `0 0 0 1px ${ui.border}, 5px 5px 0 0 ${ui.border}`,
         padding: '18px 16px 16px',
         color: theme.questionColor || ui.ink,
+        textAlign: 'left',
+        font: 'inherit',
+        cursor: 'pointer',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <span
           style={{
+            fontFamily: ui.display,
             fontSize: 11,
-            fontWeight: 800,
+            fontWeight: 700,
             letterSpacing: 0.8,
             color: theme.headingColor || ui.cardInk,
             maxWidth: '52%',
@@ -87,9 +95,9 @@ function LiveCheckCard({ check, onAsk }: { check: WeeklyCheck; onAsk: () => void
       <h2
         style={{
           margin: '20px 0 auto',
-          fontFamily: ui.heading,
+          fontFamily: ui.display,
           fontSize: 'clamp(20px, 5.6vw, 26px)',
-          fontWeight: 800,
+          fontWeight: 700,
           lineHeight: 1.12,
           letterSpacing: -0.5,
           overflowWrap: 'anywhere',
@@ -97,27 +105,25 @@ function LiveCheckCard({ check, onAsk }: { check: WeeklyCheck; onAsk: () => void
       >
         {check.question}
       </h2>
-      <button
-        type="button"
-        onClick={onAsk}
+      <span
         style={{
           alignSelf: 'flex-start',
           marginTop: 14,
-          height: 34,
-          padding: '0 14px',
+          height: 48,
+          padding: '0 22px',
           borderRadius: 999,
-          border: 'none',
           background: ui.border,
           color: '#fff',
           fontFamily: ui.body,
-          fontSize: 13,
+          fontSize: 16,
           fontWeight: 700,
-          cursor: 'pointer',
+          display: 'inline-flex',
+          alignItems: 'center',
         }}
       >
         Ask this
-      </button>
-    </article>
+      </span>
+    </button>
   );
 }
 
