@@ -1,18 +1,12 @@
-import { accessTokenStale, clearTokens, getAccessToken, getRefreshToken, isLoggedIn } from './authStore.ts';
-import { refreshSession } from './checkApi.ts';
+import { isLoggedIn } from './authStore.ts';
 import { saveAuthNext } from './authRedirect.ts';
 
-/** True when a usable JWT session exists (refreshes a near-expired access token when possible). */
+/**
+ * True while the 15-minute web session is valid. There is no refresh: once the token has expired this returns
+ * false and the visitor signs in again from the start.
+ */
 export async function ensureAuthSession(): Promise<boolean> {
-  if (!isLoggedIn()) return false;
-  if (getAccessToken() && !accessTokenStale()) return true;
-  if (!getRefreshToken()) {
-    clearTokens();
-    return false;
-  }
-  const ok = await refreshSession();
-  if (!ok) clearTokens();
-  return ok;
+  return isLoggedIn();
 }
 
 /** Saves return path and builds the /auth URL. */

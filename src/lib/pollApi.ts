@@ -234,6 +234,25 @@ function readGuestToken(): string | null {
   }
 }
 
+/** The guest token this browser already holds (never mints one). Null when there is none or it has expired. */
+export function getStoredGuestToken(): string | null {
+  return readGuestToken();
+}
+
+/**
+ * Forgets the guest identity completely: token, expiry and the idempotency key. Called after sign-in, once the
+ * backend has moved the guest's votes to the account and deleted the guest. A later guest vote starts a fresh guest.
+ */
+export function clearAllGuestIdentity(): void {
+  try {
+    localStorage.removeItem(GUEST_TOKEN_KEY);
+    localStorage.removeItem(GUEST_EXPIRES_KEY);
+    localStorage.removeItem(GUEST_IDEMPOTENCY_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function clearGuestToken(): void {
   try {
     localStorage.removeItem(GUEST_TOKEN_KEY);

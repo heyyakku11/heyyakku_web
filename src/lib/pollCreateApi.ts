@@ -1,10 +1,9 @@
 // Signed-in poll create for the web "Create your own" flow.
 // POST /api/v1/polls then POST /api/v1/votes (JWT) for the owner's guess — same as the app.
 
-import { getAccessToken, accessTokenStale, getRefreshToken } from './authStore.ts';
+import { clearTokens, getAccessToken } from './authStore.ts';
 import { DEFAULT_CARD_THEME } from './defaultCardTheme.ts';
 import { apiBase, guestHeaders } from './pollApi.ts';
-import { refreshSession } from './checkApi.ts';
 
 export const QUESTION_MAX = 200;
 export const OPTION_MAX = 120;
@@ -42,24 +41,18 @@ function str(v: unknown): string {
   return typeof v === 'string' ? v : '';
 }
 
-async function refreshIfStale(): Promise<void> {
-  if (getRefreshToken() && (!getAccessToken() || accessTokenStale())) await refreshSession();
-}
-
 async function authFetch(path: string, init: RequestInit): Promise<Response> {
-  await refreshIfStale();
   if (!getAccessToken()) throw new Error('auth-required');
-  const call = () =>
-    fetch(`${apiBase()}${path}`, {
-      ...init,
-      headers: {
-        ...guestHeaders(null, { 'Content-Type': 'application/json' }),
-        ...(init.headers as Record<string, string> | undefined),
-      },
-      credentials: 'include',
-    });
-  let res = await call();
-  if (res.status === 401 && (await refreshSession())) res = await call();
+  const res = await fetch(`${apiBase()}${path}`, {
+    ...init,
+    headers: {
+      ...guestHeaders(null, { 'Content-Type': 'application/json' }),
+      ...(init.headers as Record<string, string> | undefined),
+    },
+    credentials: 'include',
+  });
+  // The 15-minute session is over. There is no refresh: the visitor signs in again from the start.
+  if (res.status === 401) clearTokens();
   return res;
 }
 

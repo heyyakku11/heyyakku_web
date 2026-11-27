@@ -1,21 +1,22 @@
 // Client for the weekly checks, phone-OTP sign-in and "make a check" endpoints.
 //
 //   GET  /api/v1/checks          this week's checks (anonymous; `used` is per caller)
-//   POST /api/v1/auth/send       send a WhatsApp/SMS code
-//   POST /api/v1/auth/verify     verify the code and receive tokens
-//   POST /api/v1/auth/refresh    exchange the refresh token
-//   POST /api/v1/checks/make     make a check from a weekly one (needs sign-in)
+//   POST /api/v1/web/auth/send     send a WhatsApp/SMS code (website-only route)
+//   POST /api/v1/web/auth/verify   verify the code; returns one 15-minute access token, no refresh token
+//   POST /api/v1/checks/make       make a check from a weekly one (needs sign-in)
+//
+// There is no refresh: once the access token ends, the visitor signs in again from the start.
 
-import { apiBase, ensureGuestToken, guestHeaders } from './pollApi.ts';
-import { resolveCheckTheme, type CheckThemeView } from './checkTheme.ts';
 import {
-  accessTokenStale,
-  clearTokens,
-  getAccessToken,
-  getRefreshToken,
-  saveTokens,
-  type AuthTokens,
-} from './authStore.ts';
+  apiBase,
+  clearAllGuestIdentity,
+  ensureGuestToken,
+  getStoredGuestToken,
+  guestHeaders,
+  guestOnlyHeaders,
+} from './pollApi.ts';
+import { resolveCheckTheme, type CheckThemeView } from './checkTheme.ts';
+import { clearTokens, getAccessToken, saveTokens } from './authStore.ts';
 
 export interface WeeklyCheck {
   id: string;
@@ -90,7 +91,6 @@ export function parseWeeklyChecks(body: unknown): WeeklyCheck[] | null {
 
 export async function fetchWeeklyChecks(signal?: AbortSignal): Promise<WeeklyCheck[] | null> {
   try {
-    await refreshIfStale();
     const guest = await ensureGuestToken();
     const res = await fetch(`${apiBase()}/api/v1/checks`, {
       headers: guestHeaders(guest),
@@ -110,7 +110,7 @@ export type AuthResult = { ok: true } | { ok: false; kind: 'invalid' | 'not-foun
 
 export async function sendOtp(phoneNumber: string): Promise<AuthResult> {
   try {
-    const res = await fetch(`${apiBase()}/api/v1/auth/send`, {
+    const res = await fetch(`${apiBase()}/api/v1/web/auth/send`, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -127,11 +127,12 @@ export async function sendOtp(phoneNumber: string): Promise<AuthResult> {
 
 export async function verifyOtp(phoneNumber: string, otp: string): Promise<AuthResult> {
   try {
-    // The guest token lets the backend move this visitor's guest data to the new account.
-    const guest = await ensureGuestToken();
-    const res = await fetch(`${apiBase()}/api/v1/auth/verify`, {
+    // Send the guest token (if this browser has one) so the backend moves this visitor's guest votes to the account.
+    // The yakku_guest cookie travels with credentials: 'include' as well.
+    const guest = getStoredGuestToken();
+    const res = await fetch(`${apiBase()}/api/v1/web/auth/verify`, {
       method: 'POST',
-      headers: guestHeaders(guest, { 'Content-Type': 'application/json' }),
+      headers: guestOnlyHeaders(guest, { 'Content-Type': 'application/json' }),
       credentials: 'include',
       body: JSON.stringify({ phoneNumber, otp }),
     });
@@ -142,58 +143,21 @@ export async function verifyOtp(phoneNumber: string, otp: string): Promise<AuthR
       if (res.status === 400 || res.status === 401) return { ok: false, kind: 'invalid', message: message(body, 'That code is not right.') };
       return { ok: false, kind: 'error', message: message(body, 'Verification failed. Please try again.') };
     }
-    const auth = (body?.data as { auth?: Partial<AuthTokens> } | undefined)?.auth;
-    if (!auth || typeof auth.accessToken !== 'string' || typeof auth.refreshToken !== 'string') {
+    const data = (body?.data ?? {}) as { accessToken?: unknown; expiresInSeconds?: unknown; guestClaim?: unknown };
+    if (typeof data.accessToken !== 'string' || !data.accessToken) {
       return { ok: false, kind: 'error', message: 'Verification failed. Please try again.' };
     }
     saveTokens({
-      accessToken: auth.accessToken,
-      refreshToken: auth.refreshToken,
-      accessTokenExpiresInSeconds: Number(auth.accessTokenExpiresInSeconds) || 900,
+      accessToken: data.accessToken,
+      accessTokenExpiresInSeconds: Number(data.expiresInSeconds) || 900,
     });
+    // The guest's votes now belong to the account and the server dropped its cookie: forget the guest here too.
+    // After a failed claim the guest is kept on the server, so keep the token for the next sign-in.
+    if (data.guestClaim !== 'failed') clearAllGuestIdentity();
     return { ok: true };
   } catch {
     return { ok: false, kind: 'error', message: "Couldn't reach Yakku. Check your connection and try again." };
   }
-}
-
-let refreshing: Promise<boolean> | null = null;
-
-/** Exchanges the refresh token for new tokens. Clears the session when the refresh token is rejected. */
-export function refreshSession(): Promise<boolean> {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return Promise.resolve(false);
-  refreshing ??= (async () => {
-    try {
-      const res = await fetch(`${apiBase()}/api/v1/auth/refresh`, {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ refreshToken }),
-      });
-      if (!res.ok) {
-        if (res.status === 400 || res.status === 401) clearTokens();
-        return false;
-      }
-      const data = ((await readEnvelope(res))?.data ?? {}) as Partial<AuthTokens>;
-      if (typeof data.accessToken !== 'string' || typeof data.refreshToken !== 'string') return false;
-      saveTokens({
-        accessToken: data.accessToken,
-        refreshToken: data.refreshToken,
-        accessTokenExpiresInSeconds: Number(data.accessTokenExpiresInSeconds) || 900,
-      });
-      return true;
-    } catch {
-      return false;
-    } finally {
-      refreshing = null;
-    }
-  })();
-  return refreshing;
-}
-
-async function refreshIfStale(): Promise<void> {
-  if (getRefreshToken() && (!getAccessToken() || accessTokenStale())) await refreshSession();
 }
 
 // ---------------------------------------------------------------- make a check
@@ -211,12 +175,14 @@ export async function makeCheck(checkId: string, checkOptionId: string): Promise
       body: JSON.stringify({ checkId, checkOptionId }),
     });
   try {
-    await refreshIfStale();
     if (!getAccessToken()) return { ok: false, kind: 'auth-required', message: 'Please sign in first.' };
-    let res = await call();
-    if (res.status === 401 && (await refreshSession())) res = await call();
+    const res = await call();
     const body = await readEnvelope(res);
-    if (res.status === 401) return { ok: false, kind: 'auth-required', message: 'Please sign in again.' };
+    if (res.status === 401) {
+      // The 15-minute session is over. There is no refresh: the visitor signs in again from the start.
+      clearTokens();
+      return { ok: false, kind: 'auth-required', message: 'Please sign in again.' };
+    }
     if (res.status === 409) return { ok: false, kind: 'used', message: message(body, "You've already made this check.") };
     if (res.status === 404) return { ok: false, kind: 'unavailable', message: message(body, 'This check is no longer live.') };
     if (!res.ok) return { ok: false, kind: 'error', message: message(body, "Couldn't send your check. Please try again.") };
