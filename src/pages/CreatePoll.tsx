@@ -10,6 +10,7 @@ import {
 } from '../lib/pollCreateApi.ts';
 import { CardLiveScreen, CardShareScreen } from '../components/CardShareScreen.tsx';
 import { DEFAULT_CARD_THEME } from '../lib/defaultCardTheme.ts';
+import { mixColor } from '../lib/colorMix.ts';
 import { authPathFor, ensureAuthSession } from '../lib/sessionAuth.ts';
 import { voteAbsoluteUrl } from '../lib/voteLinks.ts';
 
@@ -637,6 +638,16 @@ export function CreatePoll() {
           font-weight: 500;
           opacity: 1;
         }
+        @keyframes create-poll-reveal {
+          from { opacity: 0; transform: translateY(-12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .create-poll-reveal {
+          animation: create-poll-reveal 250ms ease-out both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .create-poll-reveal { animation: none; }
+        }
       `}</style>
       <div
         style={{
@@ -738,7 +749,7 @@ export function CreatePoll() {
                 const nearOptLimit = value.length >= Math.floor(OPTION_MAX * 0.85);
                 const dup = duplicateErrorFor(i);
                 return (
-                  <div key={i} style={{ marginBottom: space.sm }}>
+                  <div key={i} className="create-poll-reveal" style={{ marginBottom: space.sm, animationDelay: `${60 * i}ms` }}>
                     {/* _OptionRow */}
                     <div
                       style={{
@@ -814,34 +825,18 @@ export function CreatePoll() {
 
               {/* _AddOptionButton */}
               {showAddOption && options.length < MAX_OPTIONS && (
-                <div style={{ marginBottom: space.sm }}>
-                  <button
-                    type="button"
-                    onClick={addOption}
-                    style={{
-                      width: '100%',
-                      padding: '14px 0',
-                      border: `1.2px dashed ${ui.mutedMauve}`,
-                      borderRadius: 14,
-                      background: 'transparent',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 6,
-                      fontFamily: ui.body,
-                      fontSize: 16,
-                      fontWeight: 600,
-                      color: ui.grey600,
-                    }}
-                  >
-                    <span style={{ fontSize: 18, lineHeight: 1 }}>+</span>
-                    Add another option
-                  </button>
+                <div
+                  key={`add-${options.length}`}
+                  className="create-poll-reveal"
+                  style={{ marginBottom: space.sm, animationDelay: `${60 * options.length}ms` }}
+                >
+                  <AddOptionButton onClick={addOption} />
                 </div>
               )}
 
-              <FriendsAddRow />
+              <div className="create-poll-reveal" style={{ animationDelay: `${60 * (options.length + 1)}ms` }}>
+                <FriendsAddRow />
+              </div>
             </div>
           )}
         </div>
@@ -879,49 +874,126 @@ export function CreatePoll() {
   );
 }
 
-/** App _FriendsSlot */
-function FriendsAddRow() {
+/** App _AddOptionButton: left-aligned row, dashed circle with a plus, raspberry bold label. */
+function AddOptionButton({ onClick }: { onClick: () => void }) {
   return (
-    <DashedRoundRect
-      color="rgba(208, 46, 98, 0.7)"
-      radius={14}
-      style={{ background: ui.pinkMist }}
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        width: '100%',
+        padding: '12px 10px',
+        border: 'none',
+        borderRadius: 14,
+        background: 'transparent',
+        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        textAlign: 'left',
+        fontFamily: ui.body,
+      }}
     >
-      <div
-        title={FRIENDS_TOOLTIP}
+      <span
+        aria-hidden="true"
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          width: '100%',
-          padding: '12px 10px',
+          width: 28,
+          height: 28,
+          borderRadius: '50%',
+          border: `1.2px dashed rgba(208, 46, 98, 0.7)`,
           boxSizing: 'border-box',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
         }}
       >
-        <span
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M12 5v14M5 12h14" stroke={ui.primary} strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      </span>
+      <span style={{ marginLeft: 10, color: ui.primary, fontSize: 16, fontWeight: 800 }}>Add another option</span>
+    </button>
+  );
+}
+
+/** App _FriendsSlot: the locked "D" slot. Tap shows the tooltip. */
+function FriendsAddRow() {
+  const [tipOpen, setTipOpen] = useState(false);
+
+  useEffect(() => {
+    if (!tipOpen) return;
+    const id = window.setTimeout(() => setTipOpen(false), 2500);
+    return () => window.clearTimeout(id);
+  }, [tipOpen]);
+
+  return (
+    <div style={{ position: 'relative' }}>
+      <DashedRoundRect color="rgba(208, 46, 98, 0.7)" radius={14} style={{ background: ui.pinkMist }}>
+        <button
+          type="button"
+          aria-label={`They add their own. ${FRIENDS_TOOLTIP}`}
+          aria-expanded={tipOpen}
+          onClick={() => setTipOpen((v) => !v)}
           style={{
-            width: 28,
-            height: 28,
-            borderRadius: '50%',
-            background: ui.white,
-            color: ui.primary,
-            border: `1.2px solid ${ui.primary}`,
-            display: 'inline-flex',
+            display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 13,
-            fontWeight: 800,
-            flexShrink: 0,
+            width: '100%',
+            padding: '12px 10px',
             boxSizing: 'border-box',
+            border: 'none',
+            background: 'transparent',
+            cursor: 'pointer',
+            textAlign: 'left',
+            fontFamily: ui.body,
           }}
         >
-          D
-        </span>
-        <span style={{ flex: 1, marginLeft: 10, color: ui.textPrimary, fontSize: 16, fontWeight: 600 }}>
-          Friends add their own
-        </span>
-        <LockIcon size={18} color={ui.primary} />
-      </div>
-    </DashedRoundRect>
+          <span
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: '50%',
+              background: ui.white,
+              color: ui.primary,
+              border: `1.2px solid ${ui.primary}`,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 13,
+              fontWeight: 800,
+              flexShrink: 0,
+              boxSizing: 'border-box',
+            }}
+          >
+            D
+          </span>
+          <span style={{ flex: 1, marginLeft: 10, color: ui.textPrimary, fontSize: 16, fontWeight: 800 }}>
+            They add their own
+          </span>
+          <LockIcon size={16} color={ui.primary} />
+        </button>
+      </DashedRoundRect>
+      {tipOpen && (
+        <div
+          role="tooltip"
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 6px)',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 2,
+            background: ui.textPrimary,
+            color: '#fff',
+            fontSize: 13,
+            fontWeight: 600,
+            padding: '8px 12px',
+            borderRadius: 10,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {FRIENDS_TOOLTIP}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -1105,10 +1177,9 @@ function PreviewCard({ poll }: { poll: CreatedPoll }) {
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            background: 'rgba(255,255,255,0.55)',
+            background: mixColor(cardBg, ui.ink, 0.08),
             borderRadius: 12,
             padding: '8px 12px 8px 9px',
-            border: `1.4px dashed rgba(208, 46, 98, 0.75)`,
             boxSizing: 'border-box',
           }}
         >
@@ -1118,7 +1189,7 @@ function PreviewCard({ poll }: { poll: CreatedPoll }) {
               height: 22,
               borderRadius: '50%',
               background: '#fff',
-              color: ui.ink,
+              color: mixColor(cardBg, ui.ink, 0.4),
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1129,7 +1200,7 @@ function PreviewCard({ poll }: { poll: CreatedPoll }) {
           >
             {friendsLetter}
           </span>
-          <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: ui.ink }}>Friends add their own</span>
+          <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: mixColor(cardBg, ui.ink, 0.4) }}>They add their own</span>
           <span aria-hidden="true" style={{ color: ui.accent, fontSize: 18, fontWeight: 700, lineHeight: 1 }}>
             +
           </span>

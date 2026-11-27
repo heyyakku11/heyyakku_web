@@ -12,6 +12,7 @@ import {
 } from '../lib/checkApi.ts';
 import { CardLiveScreen, CardShareScreen } from '../components/CardShareScreen.tsx';
 import { resolveCheckTheme } from '../lib/checkTheme.ts';
+import { mixColor } from '../lib/colorMix.ts';
 import { authPathFor, ensureAuthSession } from '../lib/sessionAuth.ts';
 import { voteAbsoluteUrl } from '../lib/voteLinks.ts';
 
@@ -337,10 +338,9 @@ function PreviewCard({ made }: { made: MadeCheck }) {
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            background: 'rgba(255,255,255,0.55)',
+            background: mixColor(cardBg, ui.ink, 0.08),
             borderRadius: 12,
             padding: '8px 12px 8px 9px',
-            border: `1.4px dashed rgba(208, 46, 98, 0.75)`,
             boxSizing: 'border-box',
           }}
         >
@@ -350,7 +350,7 @@ function PreviewCard({ made }: { made: MadeCheck }) {
               height: 22,
               borderRadius: '50%',
               background: '#fff',
-              color: ui.ink,
+              color: mixColor(cardBg, ui.ink, 0.4),
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -361,7 +361,7 @@ function PreviewCard({ made }: { made: MadeCheck }) {
           >
             {friendsLetter}
           </span>
-          <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: ui.ink }}>Friends add their own</span>
+          <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: mixColor(cardBg, ui.ink, 0.4) }}>They add their own</span>
           <span aria-hidden="true" style={{ color: ui.accent, fontSize: 18, fontWeight: 700, lineHeight: 1 }}>
             +
           </span>
@@ -684,7 +684,7 @@ export function CheckCreate() {
             >
               D
             </span>
-            <span style={{ flex: 1, color: ui.accent, fontSize: 15, fontWeight: 700 }}>Friends add their own</span>
+            <span style={{ flex: 1, color: ui.accent, fontSize: 15, fontWeight: 700 }}>They add their own</span>
             <LockIcon />
           </div>
         </div>

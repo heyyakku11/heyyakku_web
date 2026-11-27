@@ -45,7 +45,8 @@ function ClockBadge() {
 }
 
 /**
- * Shown right after a vote. Confirmation of the wait, then a prompt to ask your own question.
+ * "You're in" wait screen, shown after sign-in (from /vote/result) while the card is still open.
+ * The screen right after a vote is SentAnonymously.
  */
 export function AfterVote({ expiresAt, onFindOut, children }: AfterVoteProps) {
   return (

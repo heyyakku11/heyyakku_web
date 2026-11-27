@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AfterVote } from '../components/AfterVote.tsx';
+import { SentAnonymously } from '../components/SentAnonymously.tsx';
 import { FlagIcon, ReportCardFlow } from '../components/ReportCardFlow.tsx';
 import { VoteEdgeCase } from '../components/VoteEdgeCase.tsx';
 import { isShareCode } from '../lib/pollApi.ts';
@@ -12,7 +12,8 @@ import {
   type PersonalityTrait,
   type SharedPersonalityCard,
 } from '../lib/personalityApi.ts';
-import { hasAfterVote, rememberAfterVote } from '../lib/afterVoteSession.ts';
+import { clearAfterVote, hasAfterVote, rememberAfterVote } from '../lib/afterVoteSession.ts';
+import { voteResultPath } from '../lib/voteLinks.ts';
 import { personalityPath } from '../lib/personalityLinks.ts';
 
 type Load =
@@ -235,7 +236,16 @@ export function PersonalityVote() {
   const askOwn = () => navigate('/live-check');
 
   if (sent) {
-    return <AfterVote onFindOut={askOwn} />;
+    return (
+      <SentAnonymously
+        onAskYours={askOwn}
+        onCrowd={() => navigate(voteResultPath(shareCode, { personality: true }))}
+        onNotNow={() => {
+          clearAfterVote(shareCode);
+          navigate('/');
+        }}
+      />
+    );
   }
 
   if (load.kind === 'loading') {

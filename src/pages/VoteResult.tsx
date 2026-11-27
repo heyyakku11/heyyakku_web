@@ -9,6 +9,7 @@ import {
   type SharedContentDto,
 } from '../lib/pollApi.ts';
 import { voteResultPath } from '../lib/voteLinks.ts';
+import { AfterVote } from '../components/AfterVote.tsx';
 
 type Load = { kind: 'loading' } | { kind: 'not-found' } | { kind: 'error' } | { kind: 'ok'; content: SharedContentDto };
 
@@ -152,48 +153,6 @@ function ComparisonCard({ same, against, total }: { same: number; against: numbe
   );
 }
 
-function ClockBadge() {
-  return (
-    <span
-      aria-hidden="true"
-      style={{
-        width: 40,
-        height: 40,
-        borderRadius: '50%',
-        background: ui.yellow,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={ui.ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="8.25" />
-        <path d="M12 7.5V12.2L14.8 14" />
-      </svg>
-    </span>
-  );
-}
-
-function PendingCard() {
-  return (
-    <div
-      style={{
-        background: ui.night,
-        borderRadius: 28,
-        padding: '22px 20px 24px',
-        color: '#fff',
-        boxSizing: 'border-box',
-      }}
-    >
-      <ClockBadge />
-      <h1 style={{ margin: '16px 0 0', fontFamily: ui.display, fontSize: 28, fontWeight: 700, letterSpacing: -0.6, lineHeight: 1.1 }}>
-        Your score is on the way
-      </h1>
-      <p style={{ margin: '8px 0 0', fontSize: 16, color: 'rgba(255,255,255,0.55)' }}>We&apos;ll notify you.</p>
-    </div>
-  );
-}
-
 function YourTurnCard({ onPick }: { onPick: () => void }) {
   return (
     <button
@@ -246,28 +205,34 @@ function YourTurnCard({ onPick }: { onPick: () => void }) {
 export function VoteResult() {
   const [searchParams] = useSearchParams();
   const shareCode = searchParams.get('share_code') ?? undefined;
+  const isPersonality = searchParams.get('card') === 'personality';
   const navigate = useNavigate();
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!isShareCode(shareCode) || !isLoggedIn()) return;
+    if (!isShareCode(shareCode) || !isLoggedIn() || isPersonality) return;
     const controller = new AbortController();
     fetchSharedContent(shareCode, controller.signal, 'session').then((result) => {
       if (controller.signal.aborted) return;
       setLoad(result.kind === 'ok' ? result : { kind: result.kind });
     });
     return () => controller.abort();
-  }, [shareCode, reloadKey]);
+  }, [shareCode, reloadKey, isPersonality]);
 
   if (!isShareCode(shareCode)) {
     return <Navigate to="/" replace />;
   }
 
   if (!isLoggedIn()) {
-    const next = voteResultPath(shareCode);
+    const next = voteResultPath(shareCode, { personality: isPersonality });
     saveAuthNext(next);
     return <Navigate to={`/auth?next=${encodeURIComponent(next)}`} replace />;
+  }
+
+  // Personality cards have no result endpoint: signed in means "You're in".
+  if (isPersonality) {
+    return <AfterVote onFindOut={() => navigate('/live-check')} />;
   }
 
   if (load.kind === 'loading') {
@@ -315,17 +280,18 @@ export function VoteResult() {
   const stats = comparisonStats(content);
   const unlocked = !!stats && !resultsLocked(content);
 
+  // Results still locked (or this voter's pick is unknown): the "You're in" wait screen.
+  if (!unlocked || !stats) {
+    return <AfterVote expiresAt={content.expiresAt} onFindOut={() => navigate('/live-check')} />;
+  }
+
   return (
     <Shell>
       <span style={{ fontFamily: ui.display, fontSize: 26, fontWeight: 700, letterSpacing: -0.4 }}>
         Yakku.
       </span>
 
-      {unlocked && stats ? (
-        <ComparisonCard same={stats.same} against={stats.against} total={stats.total} />
-      ) : (
-        <PendingCard />
-      )}
+      <ComparisonCard same={stats.same} against={stats.against} total={stats.total} />
 
       <YourTurnCard onPick={() => navigate('/live-check')} />
     </Shell>

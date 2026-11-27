@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AfterVote } from '../components/AfterVote.tsx';
+import { SentAnonymously } from '../components/SentAnonymously.tsx';
 import { FlagIcon, ReportCardFlow } from '../components/ReportCardFlow.tsx';
 import {
   VotePickStep,
@@ -18,7 +18,8 @@ import {
   type SharedContentDto,
   type VoteChoice,
 } from '../lib/pollApi.ts';
-import { hasAfterVote, rememberAfterVote } from '../lib/afterVoteSession.ts';
+import { clearAfterVote, hasAfterVote, rememberAfterVote } from '../lib/afterVoteSession.ts';
+import { voteResultPath } from '../lib/voteLinks.ts';
 
 type LoadState = { kind: 'loading' } | { kind: 'not-found' } | { kind: 'error' } | { kind: 'ok'; content: SharedContentDto };
 type VoteStep = 'pick' | 'reason';
@@ -235,8 +236,16 @@ export function Vote() {
 
   // Kept for this tab, including after Back from Find out.
   if (voted) {
-    const expiresAt = state.kind === 'ok' ? state.content.expiresAt : null;
-    return <AfterVote expiresAt={expiresAt} onFindOut={askOwn} />;
+    return (
+      <SentAnonymously
+        onAskYours={askOwn}
+        onCrowd={() => navigate(voteResultPath(shareCode))}
+        onNotNow={() => {
+          clearAfterVote(shareCode);
+          navigate('/');
+        }}
+      />
+    );
   }
 
   if (state.kind === 'loading') {
