@@ -10,6 +10,7 @@ import {
   pickedLabel,
 } from '../components/VoteCard.tsx';
 import { VoteEdgeCase } from '../components/VoteEdgeCase.tsx';
+import { OpenInApp } from '../components/OpenInApp.tsx';
 import {
   fetchSharedContent,
   getVotePhase,
@@ -86,10 +87,12 @@ function YakkuMark() {
 function VoteChrome({
   background,
   onReport,
+  headerAction,
   children,
 }: {
   background: string;
   onReport?: () => void;
+  headerAction?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -124,6 +127,7 @@ function VoteChrome({
           }}
         >
           <YakkuMark />
+          {headerAction}
           {onReport ? (
             <button
               type="button"
@@ -379,7 +383,11 @@ export function Vote() {
 
   return (
     <>
-      <VoteChrome background={background} onReport={() => setReportOpen(true)}>
+      <VoteChrome
+        background={background}
+        onReport={() => setReportOpen(true)}
+        headerAction={<OpenInApp route="vote" shareCode={content.shareCode || shareCode} />}
+      >
         <VotePickStep
           content={content}
           form={{ selected, customAnswer }}

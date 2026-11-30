@@ -55,8 +55,25 @@ test('fingerprints are defined in the appsettings files and are valid', () => {
     const fps = normalizeFingerprints(loadSettings(env).android.sha256Fingerprints);
     assert.deepEqual(fps, [FP], env);
   }
-  // Production has no committed fingerprint yet; it must still be a valid (possibly empty) list.
-  assert.doesNotThrow(() => normalizeFingerprints(loadSettings('production').android.sha256Fingerprints));
+  // Production is currently signed with the debug key; replace/extend with the Play App Signing
+  // (and upload) certificate SHA-256 once distributed via Play.
+  assert.deepEqual(normalizeFingerprints(loadSettings('production').android.sha256Fingerprints), [FP]);
+});
+
+test('no environment may ship an empty fingerprint list', () => {
+  for (const env of APP_ENVIRONMENTS) {
+    assert.ok(normalizeFingerprints(loadSettings(env).android.sha256Fingerprints).length > 0, env);
+  }
+});
+
+test('environment falls back to the Vercel git branch when VITE_ENVIRONMENT is unset', () => {
+  assert.equal(resolveEnvironment(undefined, 'production', 'develop'), 'development');
+  assert.equal(resolveEnvironment('', 'production', 'staging'), 'staging');
+  assert.equal(resolveEnvironment(undefined, 'production', 'main'), 'production');
+  // Unknown branches (feature branches) fall through to the Vite mode.
+  assert.equal(resolveEnvironment(undefined, 'production', 'feature/x'), 'production');
+  // An explicit VITE_ENVIRONMENT still wins over the branch.
+  assert.equal(resolveEnvironment('development', 'production', 'staging'), 'development');
 });
 
 test('mergeSettings deep merges without mutating the base', () => {

@@ -44,7 +44,11 @@ export function appConfigPlugin(): Plugin {
     config(_, { mode }) {
       // Runs before env files are injected into import.meta.env; resolve everything here.
       const env = loadEnv(mode, process.cwd(), 'VITE_');
-      const environment = resolveEnvironment(env.VITE_ENVIRONMENT ?? process.env.VITE_ENVIRONMENT, mode);
+      const environment = resolveEnvironment(
+        env.VITE_ENVIRONMENT ?? process.env.VITE_ENVIRONMENT,
+        mode,
+        process.env.VERCEL_GIT_COMMIT_REF,
+      );
       const base = readJson<AppSettings>('./appsettings.json');
       const overlay =
         environment === 'production'

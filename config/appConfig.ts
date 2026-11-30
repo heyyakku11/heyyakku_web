@@ -29,12 +29,29 @@ export interface PublicAppConfig {
 
 const FINGERPRINT_RE = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
 
+/** Vercel git branch -> environment, used when `VITE_ENVIRONMENT` is not set. */
+export const BRANCH_ENVIRONMENTS: Readonly<Record<string, AppEnvironment>> = {
+  develop: 'development',
+  staging: 'staging',
+  main: 'production',
+};
+
 /**
- * Resolves the active environment. `VITE_ENVIRONMENT` wins; otherwise fall back to the Vite mode
+ * Resolves the active environment. `VITE_ENVIRONMENT` wins; otherwise the Vercel git branch
+ * (`VERCEL_GIT_COMMIT_REF`: develop / staging / main) decides; otherwise fall back to the Vite mode
  * (`development` for the dev server, `production` for builds).
  */
-export function resolveEnvironment(envValue: string | undefined, mode: string): AppEnvironment {
-  const raw = (envValue?.trim() || (mode === 'development' ? 'development' : 'production')).toLowerCase();
+export function resolveEnvironment(
+  envValue: string | undefined,
+  mode: string,
+  gitBranch?: string,
+): AppEnvironment {
+  const fromBranch = gitBranch ? BRANCH_ENVIRONMENTS[gitBranch.trim()] : undefined;
+  const raw = (
+    envValue?.trim() ||
+    fromBranch ||
+    (mode === 'development' ? 'development' : 'production')
+  ).toLowerCase();
   if ((APP_ENVIRONMENTS as readonly string[]).includes(raw)) return raw as AppEnvironment;
   throw new Error(
     `Invalid VITE_ENVIRONMENT "${envValue}". Expected one of: ${APP_ENVIRONMENTS.join(', ')}.`,

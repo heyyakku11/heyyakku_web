@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { SentAnonymously } from '../components/SentAnonymously.tsx';
 import { FlagIcon, ReportCardFlow } from '../components/ReportCardFlow.tsx';
 import { VoteEdgeCase } from '../components/VoteEdgeCase.tsx';
+import { OpenInApp } from '../components/OpenInApp.tsx';
 import { isShareCode } from '../lib/pollApi.ts';
 import {
   REQUIRED_TRAITS,
@@ -102,7 +103,7 @@ function CheckIcon() {
   );
 }
 
-function Chrome({ onReport, children }: { onReport?: () => void; children: ReactNode }) {
+function Chrome({ onReport, headerAction, children }: { onReport?: () => void; headerAction?: ReactNode; children: ReactNode }) {
   return (
     <div
       style={{
@@ -135,6 +136,7 @@ function Chrome({ onReport, children }: { onReport?: () => void; children: React
           }}
         >
           <YakkuMark />
+          {headerAction}
           {onReport ? (
             <button
               type="button"
@@ -332,7 +334,10 @@ export function PersonalityVote() {
 
   return (
     <>
-      <Chrome onReport={() => setReportOpen(true)}>
+      <Chrome
+        onReport={() => setReportOpen(true)}
+        headerAction={<OpenInApp route="personality" shareCode={card.shareCode || shareCode} />}
+      >
         <span
           style={{
             alignSelf: 'flex-start',
