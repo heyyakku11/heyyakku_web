@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SentAnonymously } from '../components/SentAnonymously.tsx';
-import { FlagIcon, ReportCardFlow } from '../components/ReportCardFlow.tsx';
 import { VoteEdgeCase } from '../components/VoteEdgeCase.tsx';
 import { OpenInApp } from '../components/OpenInApp.tsx';
 import { isShareCode } from '../lib/pollApi.ts';
@@ -103,7 +102,7 @@ function CheckIcon() {
   );
 }
 
-function Chrome({ onReport, headerAction, children }: { onReport?: () => void; headerAction?: ReactNode; children: ReactNode }) {
+function Chrome({ headerAction, children }: { headerAction?: ReactNode; children: ReactNode }) {
   return (
     <div
       style={{
@@ -137,29 +136,6 @@ function Chrome({ onReport, headerAction, children }: { onReport?: () => void; h
         >
           <YakkuMark />
           {headerAction}
-          {onReport ? (
-            <button
-              type="button"
-              onClick={onReport}
-              aria-label="Report this card"
-              style={{
-                width: 40,
-                height: 40,
-                border: 'none',
-                background: 'transparent',
-                color: 'rgba(27, 20, 24, 0.45)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                borderRadius: 12,
-              }}
-            >
-              <FlagIcon size={22} />
-            </button>
-          ) : (
-            <span style={{ width: 40 }} />
-          )}
         </header>
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>{children}</main>
       </div>
@@ -216,7 +192,6 @@ export function PersonalityVote() {
   const [sent, setSent] = useState(() => (shareCode ? hasAfterVote(shareCode) : false));
   const [edge, setEdge] = useState<EdgeState>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reportOpen, setReportOpen] = useState(false);
   const inFlight = useRef(false);
 
   useEffect(() => {
@@ -333,156 +308,140 @@ export function PersonalityVote() {
   const title = ownerName ? `Describe ${ownerName} in 3 words` : 'Describe me in 3 words';
 
   return (
-    <>
-      <Chrome
-        onReport={() => setReportOpen(true)}
-        headerAction={<OpenInApp route="personality" shareCode={card.shareCode || shareCode} />}
-      >
-        <span
-          style={{
-            alignSelf: 'flex-start',
-            background: '#fff',
-            color: ui.primary,
-            borderRadius: 999,
-            padding: '6px 12px',
-            fontSize: 12,
-            fontWeight: 800,
-            letterSpacing: 0.3,
-            lineHeight: 1.2,
-          }}
-        >
-          WHO YOU ARE
-        </span>
-
-        <h1
-          style={{
-            margin: '14px 0 0',
-            fontFamily: ui.heading,
-            fontSize: 32,
-            fontWeight: 900,
-            letterSpacing: -1.2,
-            lineHeight: 1.05,
-            color: ui.ink,
-          }}
-        >
-          {title}
-        </h1>
-
-        <p
-          style={{
-            margin: '14px 0 0',
-            fontSize: 13,
-            fontWeight: 800,
-            letterSpacing: 0.6,
-            textTransform: 'uppercase',
-            color: ready ? ui.ink : ui.primary,
-          }}
-        >
-          {picked.length} of {REQUIRED_TRAITS} picked
-        </p>
-
-        <div
-          role="group"
-          aria-label="Personality traits"
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '14px 10px',
-            marginTop: 18,
-            overflowY: 'auto',
-            flex: 1,
-            alignContent: 'flex-start',
-            paddingBottom: 8,
-            minHeight: 120,
-          }}
-        >
-          {traits.map((t) => {
-            const on = picked.includes(t.id);
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggle(t.id)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  borderRadius: 999,
-                  border: `1.5px solid ${ui.ink}`,
-                  background: on ? ui.ink : '#fff',
-                  color: on ? '#fff' : ui.ink,
-                  boxShadow: `0 3px 0 ${on ? ui.primary : ui.ink}`,
-                  padding: '11px 16px',
-                  fontFamily: ui.font,
-                  fontSize: 14,
-                  fontWeight: 800,
-                  lineHeight: 1.2,
-                  cursor: 'pointer',
-                  maxWidth: '100%',
-                  transition: 'background 140ms ease, color 140ms ease, box-shadow 140ms ease',
-                }}
-              >
-                {on ? <CheckIcon /> : null}
-                {t.name}
-              </button>
-            );
-          })}
-        </div>
-
-        {error && (
-          <p role="alert" style={{ margin: '8px 0 0', color: '#B42318', fontSize: 14, fontWeight: 600, textAlign: 'center' }}>
-            {error}
-          </p>
-        )}
-
-        <button
-          type="button"
-          onClick={send}
-          disabled={!ready || sending}
-          style={{
-            ...buttonBase,
-            marginTop: 16,
-            height: 54,
-            background: ui.primary,
-            color: '#fff',
-            cursor: ready && !sending ? 'pointer' : 'default',
-            opacity: ready && !sending ? 1 : 0.45,
-            flexShrink: 0,
-          }}
-        >
-          {sending ? 'Sending…' : 'Send'}
-        </button>
-
-        <p
-          style={{
-            margin: '14px 0 0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 7,
-            fontSize: 12,
-            fontWeight: 600,
-            color: ui.muted,
-            flexShrink: 0,
-          }}
-        >
-          <EyeOffIcon />
-          <span>Anonymous. They&apos;ll never know it was you.</span>
-        </p>
-      </Chrome>
-
-      <ReportCardFlow
-        open={reportOpen}
-        onClose={() => setReportOpen(false)}
-        payload={{
-          shareCode: card.shareCode || shareCode,
-          contentType: 'PERSONALITY',
-          contentId: card.shareCode || shareCode,
-          question: title,
+    <Chrome headerAction={<OpenInApp route="personality" shareCode={card.shareCode || shareCode} />}>
+      <span
+        style={{
+          alignSelf: 'flex-start',
+          background: '#fff',
+          color: ui.primary,
+          borderRadius: 999,
+          padding: '6px 12px',
+          fontSize: 12,
+          fontWeight: 800,
+          letterSpacing: 0.3,
+          lineHeight: 1.2,
         }}
-      />
-    </>
+      >
+        WHO YOU ARE
+      </span>
+
+      <h1
+        style={{
+          margin: '14px 0 0',
+          fontFamily: ui.heading,
+          fontSize: 32,
+          fontWeight: 900,
+          letterSpacing: -1.2,
+          lineHeight: 1.05,
+          color: ui.ink,
+        }}
+      >
+        {title}
+      </h1>
+
+      <p
+        style={{
+          margin: '14px 0 0',
+          fontSize: 13,
+          fontWeight: 800,
+          letterSpacing: 0.6,
+          textTransform: 'uppercase',
+          color: ready ? ui.ink : ui.primary,
+        }}
+      >
+        {picked.length} of {REQUIRED_TRAITS} picked
+      </p>
+
+      <div
+        role="group"
+        aria-label="Personality traits"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '14px 10px',
+          marginTop: 18,
+          overflowY: 'auto',
+          flex: 1,
+          alignContent: 'flex-start',
+          paddingBottom: 8,
+          minHeight: 120,
+        }}
+      >
+        {traits.map((t) => {
+          const on = picked.includes(t.id);
+          return (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(t.id)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                borderRadius: 999,
+                border: `1.5px solid ${ui.ink}`,
+                background: on ? ui.ink : '#fff',
+                color: on ? '#fff' : ui.ink,
+                boxShadow: `0 3px 0 ${on ? ui.primary : ui.ink}`,
+                padding: '11px 16px',
+                fontFamily: ui.font,
+                fontSize: 14,
+                fontWeight: 800,
+                lineHeight: 1.2,
+                cursor: 'pointer',
+                maxWidth: '100%',
+                transition: 'background 140ms ease, color 140ms ease, box-shadow 140ms ease',
+              }}
+            >
+              {on ? <CheckIcon /> : null}
+              {t.name}
+            </button>
+          );
+        })}
+      </div>
+
+      {error && (
+        <p role="alert" style={{ margin: '8px 0 0', color: '#B42318', fontSize: 14, fontWeight: 600, textAlign: 'center' }}>
+          {error}
+        </p>
+      )}
+
+      <button
+        type="button"
+        onClick={send}
+        disabled={!ready || sending}
+        style={{
+          ...buttonBase,
+          marginTop: 16,
+          height: 54,
+          background: ui.primary,
+          color: '#fff',
+          cursor: ready && !sending ? 'pointer' : 'default',
+          opacity: ready && !sending ? 1 : 0.45,
+          flexShrink: 0,
+        }}
+      >
+        {sending ? 'Sending…' : 'Send'}
+      </button>
+
+      <p
+        style={{
+          margin: '14px 0 0',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 7,
+          fontSize: 12,
+          fontWeight: 600,
+          color: ui.muted,
+          flexShrink: 0,
+        }}
+      >
+        <EyeOffIcon />
+        <span>Anonymous. They&apos;ll never know it was you.</span>
+      </p>
+    </Chrome>
   );
 }
 

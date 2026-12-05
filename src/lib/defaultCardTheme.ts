@@ -4,7 +4,10 @@
  */
 export const DEFAULT_CARD_THEME = {
   kind: 'POLL',
-  /** Card heading shown above the question on share / vote. */
+  /**
+   * Seed heading for POLL themes. Not shown on user-written poll cards —
+   * the app passes an empty title so only the question is displayed.
+   */
   heading: 'Your Question',
   /** Flat card background. */
   backgroundColor: '#E8F6C3',

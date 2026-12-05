@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SentAnonymously } from '../components/SentAnonymously.tsx';
-import { FlagIcon, ReportCardFlow } from '../components/ReportCardFlow.tsx';
 import {
   VotePickStep,
   VoteReasonStep,
@@ -86,12 +85,10 @@ function YakkuMark() {
 
 function VoteChrome({
   background,
-  onReport,
   headerAction,
   children,
 }: {
   background: string;
-  onReport?: () => void;
   headerAction?: ReactNode;
   children: ReactNode;
 }) {
@@ -128,29 +125,6 @@ function VoteChrome({
         >
           <YakkuMark />
           {headerAction}
-          {onReport ? (
-            <button
-              type="button"
-              onClick={onReport}
-              aria-label="Report this card"
-              style={{
-                width: 40,
-                height: 40,
-                border: 'none',
-                background: 'transparent',
-                color: app.text,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                borderRadius: 12,
-              }}
-            >
-              <FlagIcon size={22} />
-            </button>
-          ) : (
-            <span style={{ width: 40 }} />
-          )}
         </header>
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</main>
       </div>
@@ -219,7 +193,6 @@ export function Vote() {
   const [edge, setEdge] = useState<EdgeState>(null);
   const [reason, setReason] = useState('');
   const [voteError, setVoteError] = useState<string | null>(null);
-  const [reportOpen, setReportOpen] = useState(false);
   const inFlight = useRef(false);
 
   useEffect(() => {
@@ -282,19 +255,6 @@ export function Vote() {
   const { content } = state;
   const phase = getVotePhase(content);
   const background = cardBackground(content.check?.backgroundColor);
-
-  const reportFlow = (
-    <ReportCardFlow
-      open={reportOpen}
-      onClose={() => setReportOpen(false)}
-      payload={{
-        shareCode: content.shareCode || shareCode,
-        contentType: content.contentType,
-        contentId: content.contentId,
-        question: content.question,
-      }}
-    />
-  );
 
   // Edge panels (already answered / closed / unavailable) — including conflict from submit.
   const edgeKind: EdgeState =
@@ -382,30 +342,26 @@ export function Vote() {
   }
 
   return (
-    <>
-      <VoteChrome
-        background={background}
-        onReport={() => setReportOpen(true)}
-        headerAction={<OpenInApp route="vote" shareCode={content.shareCode || shareCode} />}
-      >
-        <VotePickStep
-          content={content}
-          form={{ selected, customAnswer }}
-          handlers={{
-            onSelect: (id) => {
-              setSelected(id);
-              if (id !== CUSTOM_ID) setCustomAnswer('');
-            },
-            onCustomAnswer: (value) => {
-              setCustomAnswer(value);
-              setSelected(CUSTOM_ID);
-            },
-            onContinue: goToReason,
-          }}
-        />
-      </VoteChrome>
-      {reportFlow}
-    </>
+    <VoteChrome
+      background={background}
+      headerAction={<OpenInApp route="vote" shareCode={content.shareCode || shareCode} />}
+    >
+      <VotePickStep
+        content={content}
+        form={{ selected, customAnswer }}
+        handlers={{
+          onSelect: (id) => {
+            setSelected(id);
+            if (id !== CUSTOM_ID) setCustomAnswer('');
+          },
+          onCustomAnswer: (value) => {
+            setCustomAnswer(value);
+            setSelected(CUSTOM_ID);
+          },
+          onContinue: goToReason,
+        }}
+      />
+    </VoteChrome>
   );
 }
 

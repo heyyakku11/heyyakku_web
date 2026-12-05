@@ -1041,7 +1041,7 @@ function Progress({ step2 }: { step2: boolean }) {
 /** Share preview for user-written polls — default POLL card theme. */
 function PreviewCard({ poll }: { poll: CreatedPoll }) {
   const theme = DEFAULT_CARD_THEME;
-  const title = theme.heading;
+  // User-written polls have no type heading (app passes title: '' on share).
   const question = poll.question.trim();
   const options = poll.optionTexts.slice(0, 3);
   const friendsLetter = letter(options.length);
@@ -1098,22 +1098,9 @@ function PreviewCard({ poll }: { poll: CreatedPoll }) {
 
       <p
         style={{
-          margin: '14px 0 6px',
+          margin: '14px 0 14px',
           fontFamily: ui.heading,
-          fontSize: 24,
-          fontWeight: 900,
-          letterSpacing: -0.9,
-          lineHeight: 1.05,
-          color: theme.labelColor,
-        }}
-      >
-        {title}
-      </p>
-      <p
-        style={{
-          margin: '0 0 14px',
-          fontFamily: ui.heading,
-          fontSize: 15,
+          fontSize: 22,
           fontWeight: 800,
           letterSpacing: -0.2,
           lineHeight: 1.15,

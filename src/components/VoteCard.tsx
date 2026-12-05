@@ -36,8 +36,10 @@ export function cardBackground(raw: string | undefined): string {
   return ui.defaultBg;
 }
 
+/** Check type label (e.g. "Mirror Check"). Empty for user-written polls — same as the app. */
 export function cardHeading(content: SharedContentDto): string {
-  return content.check?.title?.trim() || (content.contentType === 'POLL' ? 'Poll' : 'Check');
+  if (content.contentType === 'POLL') return '';
+  return content.check?.title?.trim() || 'Check';
 }
 
 export function pickedLabel(content: SharedContentDto, selected: string | null, customAnswer: string): string {
@@ -110,24 +112,29 @@ function MediaView({ mediaType, url, label }: { mediaType: string; url: string |
 }
 
 function TitleRow({ content }: { content: SharedContentDto }) {
+  const heading = cardHeading(content);
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-      <h1
-        style={{
-          margin: 0,
-          flex: 1,
-          minWidth: 0,
-          fontFamily: ui.display,
-          fontWeight: 700,
-          fontSize: 30,
-          lineHeight: 1.05,
-          letterSpacing: -0.8,
-          color: ui.ink,
-          overflowWrap: 'anywhere',
-        }}
-      >
-        {cardHeading(content)}
-      </h1>
+      {heading ? (
+        <h1
+          style={{
+            margin: 0,
+            flex: 1,
+            minWidth: 0,
+            fontFamily: ui.display,
+            fontWeight: 700,
+            fontSize: 30,
+            lineHeight: 1.05,
+            letterSpacing: -0.8,
+            color: ui.ink,
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {heading}
+        </h1>
+      ) : (
+        <span style={{ flex: 1, minWidth: 0 }} />
+      )}
       <span
         aria-hidden="true"
         style={{
@@ -414,6 +421,7 @@ export function VoteReasonStep({
   onSkip: () => void;
 }) {
   const heading = cardHeading(content).toUpperCase();
+  const pickChipPrefix = heading ? `${heading} · ` : '';
   const reasonInput = useRef<HTMLTextAreaElement>(null);
   const [reasonMissing, setReasonMissing] = useState(false);
   const hasReason = reason.trim() !== '';
@@ -456,7 +464,7 @@ export function VoteReasonStep({
             lineHeight: 1.35,
           }}
         >
-          {heading} · You picked &ldquo;{picked}&rdquo;
+          {pickChipPrefix}You picked &ldquo;{picked}&rdquo;
         </span>
 
         <h1

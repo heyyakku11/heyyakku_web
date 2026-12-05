@@ -146,9 +146,9 @@ function DownloadIdeasCard() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {[
           { label: 'Real talk', bg: '#C9E4FF' },
-          { label: 'Just for fun', bg: '#FFE58A' },
-          { label: 'Mirror check', bg: '#FFD0E0' },
           { label: 'Questions worth asking', bg: '#FFC9A8' },
+          { label: 'Mirror check', bg: '#FFD0E0' },
+          { label: 'Just for fun', bg: '#FFE58A' },
         ].map((tag) => (
           <span
             key={tag.label}
@@ -171,7 +171,7 @@ function DownloadIdeasCard() {
         style={{
           marginTop: 'auto',
           width: '100%',
-          height: 52,
+          height: 44,
           border: 'none',
           borderRadius: 999,
           background: ui.accent,

@@ -233,13 +233,14 @@ export function CardResult() {
 
   const { result } = load;
   const bg = bgOf(result.backgroundColor ?? undefined);
-  const tag = (result.title ?? 'Poll').toUpperCase();
+  // Checks keep their type label (Mirror Check…). Polls have no card type.
+  const tag = result.contentType === 'CHECK' ? (result.title ?? '').trim().toUpperCase() : '';
 
   // Still taking votes: this link is for the result, so point to the voting page instead.
   if (result.isLive) {
     return (
       <Page bg={bg}>
-        <Pill>{tag}</Pill>
+        {tag ? <Pill>{tag}</Pill> : null}
         <h1 style={{ margin: 0, fontFamily: ck.heading, fontSize: 34, fontWeight: 800, letterSpacing: -0.8, lineHeight: 1.1, color: ck.ink }}>
           {result.question}
         </h1>
@@ -256,7 +257,7 @@ export function CardResult() {
 
   return (
     <Page bg={bg}>
-      <Pill>{tag}</Pill>
+      {tag ? <Pill>{tag}</Pill> : null}
       <h1 style={{ margin: 0, fontFamily: ck.heading, fontSize: 34, fontWeight: 800, letterSpacing: -0.8, lineHeight: 1.1, color: ck.ink }}>
         {result.question}
       </h1>
