@@ -26,6 +26,15 @@ function openStore(): void {
   window.open(platform === 'ios' ? iosStoreUrl : androidStoreUrl, '_blank', 'noopener,noreferrer');
 }
 
+function LockIcon({ size = 18, color = ui.ink }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7 11V8a5 5 0 0110 0v3" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
+      <rect x="5" y="11" width="14" height="10" rx="2.5" stroke={color} strokeWidth="1.8" />
+    </svg>
+  );
+}
+
 const cardShell: CSSProperties = {
   flex: '0 0 min(70vw, 286px)',
   width: 'min(70vw, 286px)',
@@ -96,8 +105,8 @@ function LiveCheckCard({ check, onAsk }: { check: WeeklyCheck; onAsk: () => void
         style={{
           margin: '20px 0 auto',
           fontFamily: ui.display,
-          fontSize: 'clamp(20px, 5.6vw, 26px)',
-          fontWeight: 700,
+          fontSize: 'clamp(25px, 5.6vw, 26px)',
+          fontWeight: 800,
           lineHeight: 1.12,
           letterSpacing: -0.5,
           overflowWrap: 'anywhere',
@@ -207,16 +216,15 @@ function Dots({ count, active }: { count: number; active: number }) {
   );
 }
 
-function PencilIcon() {
+function PlusIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M4 20l4.2-.8L19 8.4a2 2 0 00-2.8-2.8L5.4 16.4 4 20z"
-        stroke={ui.accent}
+        d="M12 5v14M5 12h14"
+        stroke="#FFFFFF"
         strokeWidth="1.7"
-        strokeLinejoin="round"
+        strokeLinecap="round"
       />
-      <path d="M14.5 6.5l3 3" stroke={ui.accent} strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
@@ -378,13 +386,15 @@ export function LiveCheck() {
                   onClick={openCreateOwn}
                   style={{
                     width: '100%',
-                    display: 'flex',
                     alignItems: 'center',
-                    gap: 14,
+                    justifyContent: 'center',
+                    height: 60,
+                    display: 'flex',
+                    gap: 12,
                     background: '#fff',
                     border: '1px solid rgba(27, 20, 24, 0.12)',
-                    borderRadius: 20,
-                    padding: '13px 14px',
+                    borderRadius: 60,
+                    padding: '10px 12px',
                     cursor: 'pointer',
                     fontFamily: ui.body,
                     color: ui.ink,
@@ -395,21 +405,25 @@ export function LiveCheck() {
                     style={{
                       width: 38,
                       height: 38,
-                      borderRadius: 11,
-                      background: 'rgba(208, 46, 98, 0.12)',
+                      borderRadius: 50,
+                      background: ui.accent,
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       flexShrink: 0,
                     }}
                   >
-                    <PencilIcon />
+                    <PlusIcon />
+        
                   </span>
-                  <span style={{ flex: 1, textAlign: 'left', fontSize: 16, fontWeight: 800 }}>Create your own</span>
-                  <span aria-hidden="true" style={{ color: 'rgba(27, 20, 24, 0.35)', fontSize: 20, fontWeight: 500 }}>
-                    ›
-                  </span>
+                  <span style={{textAlign: 'center', fontSize: 20, fontWeight: 800 }}>write your own</span>
                 </button>
+
+                
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12 }}>
+            <LockIcon size={14} color={ui.ink} />
+            <span style={{ fontSize: 12, fontWeight: 700, color: ui.ink }}>They answer anonymously, just like you did.</span>
+          </div>
               </div>
             </>
           )}
