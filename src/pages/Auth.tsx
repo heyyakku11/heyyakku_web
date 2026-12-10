@@ -3,8 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { sendOtp, verifyOtp } from '../lib/checkApi.ts';
 import { isLoggedIn } from '../lib/authStore.ts';
 import { saveAuthNext, takeAuthNext } from '../lib/authRedirect.ts';
+import { AGE_ERROR, PHONE_LENGTH, phoneError } from '../lib/signupChecks.ts';
 
-const PHONE_RE = /^[6-9]\d{9}$/;
 const RESEND_SECONDS = 60;
 
 const ui = {
@@ -15,8 +15,7 @@ const ui = {
   cream: '#FFF9F6',
   error: '#B42318',
   mint: '#E7F4EA',
-  mintTitle: '#1F5C3A',
-  mintBody: '#3D6B52',
+  mintTitle: '#245C3A',
   border: 'rgba(27, 20, 24, 0.14)',
   heading: "'Bricolage Grotesque Bold', 'Outfit', sans-serif",
   body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -40,6 +39,14 @@ function BackIcon() {
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M15 5l-7 7 7 7" stroke={ui.ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+function FieldError({ message }: { message: string }) {
+  return (
+    <p role="alert" style={{ margin: '12px 0 0', color: ui.error, fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <span aria-hidden="true">⚠</span> {message}
+    </p>
   );
 }
 
@@ -80,11 +87,14 @@ export function Auth() {
   const [params] = useSearchParams();
   const [phase, setPhase] = useState<Phase>('phone');
   const [phone, setPhone] = useState('');
-  const [adult, setAdult] = useState(true);
+  const [adult, setAdult] = useState(false);
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [touched, setTouched] = useState(false);
+  // Errors stay hidden until "Send code" is tapped.
+  const [showPhoneError, setShowPhoneError] = useState(false);
+  const [showAgeError, setShowAgeError] = useState(false);
+  const phoneInput = useRef<HTMLInputElement>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const otpInput = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
@@ -116,11 +126,16 @@ export function Auth() {
   };
 
   const requestCode = async () => {
-    setTouched(true);
     setError(null);
-    if (!PHONE_RE.test(phone)) return;
+    // The phone number first, then the age box.
+    if (phoneError(phone)) {
+      setShowPhoneError(true);
+      setShowAgeError(false);
+      phoneInput.current?.focus();
+      return;
+    }
     if (!adult) {
-      setError('You need to be 18 or older to use Yakku.');
+      setShowAgeError(true);
       return;
     }
     setBusy(true);
@@ -171,7 +186,6 @@ export function Auth() {
     setSecondsLeft(RESEND_SECONDS);
   };
 
-  const phoneBad = touched && !PHONE_RE.test(phone);
   const otpError = !!error && phase === 'otp';
 
   if (phase === 'otp') {
@@ -284,154 +298,138 @@ export function Auth() {
       >
         <BackIcon />
       </button>
-      <h1 style={{ margin: '16px 0 8px', fontFamily: ui.heading, fontSize: 34, fontWeight: 700, letterSpacing: -0.8, lineHeight: 1.05 }}>
-        You&apos;re one step away
-      </h1>
-      <p style={{ margin: '0 0 18px', fontSize: 16, color: ui.muted, lineHeight: 1.35 }}>
-        Find out if you&apos;re with the crowd.
-      </p>
 
-      <div
-        style={{
-          background: ui.mint,
-          borderRadius: 16,
-          padding: '14px 16px',
-          display: 'flex',
-          gap: 12,
-          alignItems: 'flex-start',
-        }}
-      >
-        <span style={{ flexShrink: 0, marginTop: 1 }}>
+      <p style={{ margin: '14px 0 0', fontFamily: ui.heading, fontSize: 28, fontWeight: 800, letterSpacing: -0.8, lineHeight: 1 }}>
+        Yakku<span style={{ color: ui.accent }}>.</span>
+      </p>
+      <h1 style={{ margin: '28px 0 22px', fontFamily: ui.heading, fontSize: 34, fontWeight: 700, letterSpacing: -0.8, lineHeight: 1.05 }}>
+        Sign up
+      </h1>
+
+      <div style={{ background: ui.mint, borderRadius: 16, padding: '15px 16px', display: 'flex', gap: 12, alignItems: 'center' }}>
+        <span style={{ flexShrink: 0, lineHeight: 0 }}>
           <ShieldIcon />
         </span>
-        <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: ui.mintTitle, lineHeight: 1.3 }}>
-            They&apos;ll never know it&apos;s you.
-          </p>
-          <p style={{ margin: '2px 0 0', fontSize: 13.5, fontWeight: 500, color: ui.mintBody, lineHeight: 1.35 }}>
-            Not your number. Not what you picked.
-          </p>
-        </div>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.35 }}>Private and anonymous. Always.</p>
       </div>
 
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void requestCode();
         }}
-        style={{ display: 'flex', flexDirection: 'column', gap: 16, flex: 1 }}
+        style={{ display: 'flex', flexDirection: 'column', flex: 1, marginTop: 28 }}
       >
-        <div>
-          <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: ui.label, marginBottom: 10 }}>
-            Phone number
-          </span>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
-            <div
-              aria-hidden="true"
-              style={{
-                width: 64,
-                height: 54,
-                flexShrink: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: '#fff',
-                borderRadius: 16,
-                border: `1.4px solid ${ui.border}`,
-                fontFamily: ui.body,
-                fontSize: 16,
-                fontWeight: 700,
-                color: ui.ink,
-                boxSizing: 'border-box',
-              }}
-            >
-              +91
-            </div>
-            <input
-              value={formatPhoneDisplay(phone)}
-              onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-              inputMode="numeric"
-              autoComplete="tel-national"
-              placeholder="98765 43210"
-              aria-label="Phone number"
-              style={{
-                flex: 1,
-                minWidth: 0,
-                height: 54,
-                boxSizing: 'border-box',
-                padding: '0 16px',
-                background: '#fff',
-                borderRadius: 16,
-                border: `1.6px solid ${phoneBad ? ui.error : ui.accent}`,
-                outline: 'none',
-                fontFamily: ui.body,
-                fontSize: 16,
-                fontWeight: 600,
-                color: ui.ink,
-                letterSpacing: 0.2,
-              }}
-            />
+        <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: ui.label, marginBottom: 10 }}>
+          Phone number
+        </span>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
+          <div
+            aria-hidden="true"
+            style={{
+              width: 64,
+              height: 54,
+              flexShrink: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: '#fff',
+              borderRadius: 16,
+              border: `1.4px solid ${ui.border}`,
+              fontSize: 16,
+              fontWeight: 700,
+              boxSizing: 'border-box',
+            }}
+          >
+            +91
           </div>
-          {phoneBad && (
-            <span style={{ color: ui.error, fontSize: 12.5, marginTop: 6, display: 'block' }}>
-              Enter a valid 10-digit mobile number.
-            </span>
-          )}
+          <input
+            ref={phoneInput}
+            value={formatPhoneDisplay(phone)}
+            onChange={(e) => {
+              setPhone(e.target.value.replace(/\D/g, '').slice(0, PHONE_LENGTH));
+              setShowPhoneError(false);
+              setError(null);
+            }}
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="98765 43210"
+            aria-label="Phone number"
+            aria-invalid={showPhoneError}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: 54,
+              boxSizing: 'border-box',
+              padding: '0 18px',
+              background: '#fff',
+              borderRadius: 16,
+              border: `1.6px solid ${ui.accent}`,
+              outline: 'none',
+              fontFamily: ui.body,
+              fontSize: 16,
+              fontWeight: 800,
+              color: ui.ink,
+              letterSpacing: 0.2,
+            }}
+          />
         </div>
+        {showPhoneError && <FieldError message={phoneError(phone) ?? ''} />}
 
-        <label style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12, fontSize: 16, fontWeight: 600, color: ui.ink, cursor: 'pointer' }}>
+        <label style={{ position: 'relative', alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 12, marginTop: 18, fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>
           <input
             type="checkbox"
             checked={adult}
-            onChange={(e) => setAdult(e.target.checked)}
+            onChange={(e) => {
+              setAdult(e.target.checked);
+              setShowAgeError(false);
+            }}
             style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }}
           />
           <span
             aria-hidden="true"
             style={{
-              width: 22,
-              height: 22,
+              width: 26,
+              height: 26,
               flexShrink: 0,
-              borderRadius: 6,
+              borderRadius: 8,
               boxSizing: 'border-box',
               background: adult ? ui.accent : '#fff',
-              border: adult ? 'none' : '1.6px solid rgba(27, 20, 24, 0.28)',
+              // An unticked box keeps the raspberry outline: it's required.
+              border: `1.5px solid ${ui.accent}`,
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#fff',
             }}
           >
             {adult && (
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M5 12.5l4.2 4.2L19 7.5" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M5 12.5l4.2 4.2L19 7.5" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}
           </span>
           I&apos;m 18 or older
         </label>
+        {showAgeError && <FieldError message={AGE_ERROR} />}
 
-        {error && phase === 'phone' && (
-          <p role="alert" style={{ margin: 0, color: ui.error, fontSize: 14, fontWeight: 600 }}>
-            {error}
-          </p>
-        )}
+        {error && <FieldError message={error} />}
 
-        <div style={{ flex: 1 }} />
+        <div style={{ flex: 1, minHeight: 24 }} />
 
         <button type="submit" disabled={busy} style={primaryBtn(busy)}>
           {busy ? 'Sending…' : 'Send code'}
         </button>
-        <p style={{ margin: 0, fontSize: 13, color: ui.muted, textAlign: 'center', lineHeight: 1.45 }}>
+        <p style={{ margin: '14px 0 0', fontSize: 11.5, color: ui.muted, textAlign: 'center', lineHeight: 1.5 }}>
           By signing up you agree to the{' '}
-          <Link to="/terms" style={{ color: ui.accent, fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/terms" style={{ color: ui.accent, textDecoration: 'underline' }}>
             Terms
           </Link>{' '}
           and{' '}
-          <Link to="/policy" style={{ color: ui.accent, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+          <Link to="/policy" style={{ color: ui.accent, textDecoration: 'underline', whiteSpace: 'nowrap' }}>
             Privacy policy
           </Link>
-          .
+          , and to get messages from Yakku on SMS and WhatsApp.
         </p>
       </form>
     </Shell>

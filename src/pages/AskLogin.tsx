@@ -1,9 +1,8 @@
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { clearPending, loadPending, savePending, sendOtp } from '../lib/checkApi.ts';
 import { ck, primaryPill } from '../components/checkUi.tsx';
-
-const PHONE_RE = /^[6-9]\d{9}$/;
+import { AGE_ERROR, PHONE_LENGTH, phoneError } from '../lib/signupChecks.ts';
 
 /** The tilted pink card previewing the question, as in the app's AskPreviewCard. */
 export function AskPreviewCard({ question, options }: { question: string; options: string[] }) {
@@ -52,15 +51,16 @@ export function AskLogin() {
   const navigate = useNavigate();
   const pending = loadPending();
   const [phone, setPhone] = useState(pending?.phone ?? '');
-  const [adult, setAdult] = useState(true);
+  const [adult, setAdult] = useState(false);
   const [focus, setFocus] = useState<'phone' | null>(null);
-  const [touched, setTouched] = useState(false);
+  // Errors stay hidden until "Send code" is tapped.
+  const [showPhoneError, setShowPhoneError] = useState(false);
+  const [showAgeError, setShowAgeError] = useState(false);
+  const phoneInput = useRef<HTMLInputElement>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!pending) return <Navigate to="/" replace />;
-
-  const phoneBad = touched && !PHONE_RE.test(phone);
 
   const back = () => {
     if (window.confirm("Discard this check?\n\nIf you go back, your check will be discarded.")) {
@@ -70,11 +70,16 @@ export function AskLogin() {
   };
 
   const submit = async () => {
-    setTouched(true);
     setError(null);
-    if (!PHONE_RE.test(phone)) return;
+    // The phone number first, then the age box.
+    if (phoneError(phone)) {
+      setShowPhoneError(true);
+      setShowAgeError(false);
+      phoneInput.current?.focus();
+      return;
+    }
     if (!adult) {
-      setError('You need to be 18 or older to use Yakku.');
+      setShowAgeError(true);
       return;
     }
     setSending(true);
@@ -91,6 +96,7 @@ export function AskLogin() {
   return (
     <div style={{ minHeight: '100vh', background: ck.cream, fontFamily: ck.body, display: 'flex', justifyContent: 'center' }}>
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
@@ -105,11 +111,15 @@ export function AskLogin() {
 
         <label style={{ display: 'block' }}>
           <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: ck.muted, marginBottom: 6 }}>Phone number</span>
-          <div style={field(focus === 'phone', phoneBad)}>
+          <div style={field(focus === 'phone', showPhoneError)}>
             <span style={{ fontWeight: 700, color: ck.text, marginRight: 10 }}>+91</span>
             <input
+              ref={phoneInput}
               value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              onChange={(e) => {
+                setPhone(e.target.value.replace(/\D/g, '').slice(0, PHONE_LENGTH));
+                setShowPhoneError(false);
+              }}
               onFocus={() => setFocus('phone')}
               onBlur={() => setFocus(null)}
               inputMode="numeric"
@@ -117,15 +127,17 @@ export function AskLogin() {
               style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', fontSize: 16, fontFamily: ck.body, color: ck.text }}
             />
           </div>
-          {phoneBad && <span style={{ color: ck.error, fontSize: 12.5 }}>Enter a valid 10-digit mobile number.</span>}
+          {showPhoneError && <span role="alert" style={{ color: ck.error, fontSize: 12.5 }}>{phoneError(phone)}</span>}
         </label>
 
         <p style={{ margin: 0, fontSize: 13, color: ck.muted }}>🔒 Code on WhatsApp. Friends never see your number.</p>
 
         <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: ck.text }}>
-          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} style={{ width: 18, height: 18, accentColor: ck.accent }} />
+          <input type="checkbox" checked={adult} onChange={(e) => { setAdult(e.target.checked); setShowAgeError(false); }} style={{ width: 18, height: 18, accentColor: ck.accent }} />
           I'm 18 or older
         </label>
+
+        {showAgeError && <p role="alert" style={{ margin: 0, color: ck.error, fontSize: 14, fontWeight: 600 }}>{AGE_ERROR}</p>}
 
         {error && <p role="alert" style={{ margin: 0, color: ck.error, fontSize: 14, fontWeight: 600 }}>{error}</p>}
 
