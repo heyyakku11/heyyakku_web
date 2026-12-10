@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { androidStoreUrl, iosStoreUrl, mobilePlatform } from '../lib/openApp.ts';
+import { trackShare, type ShareDestination } from '../lib/shareTracking.ts';
 
 /** Mirrors YakkuPalette + card_share_screen / share_destinations.dart */
 const ui = {
@@ -79,10 +80,8 @@ const glyphs = {
   ),
 };
 
-type DestinationKey = 'instagram' | 'whatsapp' | 'snapchat' | 'facebook' | 'copy';
-
 type Destination = {
-  key: DestinationKey;
+  key: ShareDestination;
   label: string;
   bg: string;
   iconColor: string;
@@ -140,15 +139,17 @@ function SpinKeyframes() {
 }
 
 export function ShareDestinationRow({
+  shareCode,
   url,
   question,
   onShared,
 }: {
+  shareCode: string;
   url: string;
   question: string;
   onShared?: () => void;
 }) {
-  const [busy, setBusy] = useState<DestinationKey | null>(null);
+  const [busy, setBusy] = useState<ShareDestination | null>(null);
   const [copied, setCopied] = useState(false);
 
   return (
@@ -163,6 +164,7 @@ export function ShareDestinationRow({
             disabled={busy != null}
             onClick={() => {
               setBusy(d.key);
+              trackShare(shareCode, d.key);
               void Promise.resolve(d.run(url, question)).then(() => {
                 if (d.key === 'copy') {
                   setCopied(true);
@@ -276,12 +278,14 @@ function openStore() {
  * No back control and no Continue button; sharing moves the flow forward.
  */
 export function CardShareScreen({
+  shareCode,
   preview,
   url,
   question,
   title,
   onContinue,
 }: {
+  shareCode: string;
   preview: ReactNode;
   url: string;
   question: string;
@@ -343,6 +347,7 @@ export function CardShareScreen({
 
         <StoryButton
           onClick={() => {
+            trackShare(shareCode, 'instagram');
             shareNative(url, question);
             onContinue();
           }}
@@ -350,7 +355,7 @@ export function CardShareScreen({
 
         <div style={{ height: 22 }} />
 
-        <ShareDestinationRow url={url} question={question} onShared={onContinue} />
+        <ShareDestinationRow shareCode={shareCode} url={url} question={question} onShared={onContinue} />
       </div>
     </div>
   );
@@ -358,10 +363,12 @@ export function CardShareScreen({
 
 /** After the card is shared: confirmation, share row, and the app download card. */
 export function CardLiveScreen({
+  shareCode,
   url,
   question,
   onStay,
 }: {
+  shareCode: string;
   url: string;
   question: string;
   onStay: () => void;
@@ -414,7 +421,7 @@ export function CardLiveScreen({
         </h1>
 
         <p style={{ margin: '28px 0 14px', textAlign: 'center', fontSize: 15, fontWeight: 700 }}>Share with more friends</p>
-        <ShareDestinationRow url={url} question={question} />
+        <ShareDestinationRow shareCode={shareCode} url={url} question={question} />
 
         <div style={{ flex: 1, minHeight: 28 }} />
 

@@ -435,6 +435,7 @@ export function CreatePoll() {
   if (phase === 'done' && poll) {
     return (
       <CardLiveScreen
+        shareCode={poll.shareCode}
         url={voteAbsoluteUrl(poll.shareCode)}
         question={poll.question}
         onStay={() => navigate('/')}
@@ -446,6 +447,7 @@ export function CreatePoll() {
     const url = voteAbsoluteUrl(poll.shareCode);
     return (
       <CardShareScreen
+        shareCode={poll.shareCode}
         preview={<PreviewCard poll={poll} />}
         url={url}
         question={poll.question}

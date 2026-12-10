@@ -1,5 +1,6 @@
 // Signed-in poll create for the web "Create your own" flow.
-// POST /api/v1/polls then POST /api/v1/votes (JWT) for the owner's guess — same as the app.
+// POST /api/v1/polls then PATCH /api/v1/polls/{id}/my-answer (JWT) for the owner's guess — same as the app.
+// The new poll is a draft: it takes no votes until it is shared (see shareTracking.ts).
 
 import { clearTokens, getAccessToken } from './authStore.ts';
 import { DEFAULT_CARD_THEME } from './defaultCardTheme.ts';
@@ -57,7 +58,7 @@ async function authFetch(path: string, init: RequestInit): Promise<Response> {
 }
 
 /**
- * Creates a text poll and casts the owner's guess (JWT), matching the app's createTextPoll.
+ * Creates a text poll and saves the owner's guess (JWT), matching the app's createTextPoll.
  */
 export async function createTextPoll(input: {
   question: string;
@@ -117,13 +118,13 @@ export async function createTextPoll(input: {
     const picked = sorted[input.selectedOptionIndex];
     const optionId = picked && typeof picked.id === 'string' ? picked.id : null;
 
-    if (optionId) {
-      const voteRes = await authFetch('/api/v1/votes', {
-        method: 'POST',
-        body: JSON.stringify({ shareCode, optionId }),
+    if (optionId && str(d.id)) {
+      const answerRes = await authFetch(`/api/v1/polls/${encodeURIComponent(str(d.id))}/my-answer`, {
+        method: 'PATCH',
+        body: JSON.stringify({ pollOptionId: optionId }),
       });
-      // Guess cast failure still leaves a shareable card; surface soft error only if create failed.
-      if (voteRes.status === 401) {
+      // A failed save still leaves a shareable card; only an ended session stops the flow.
+      if (answerRes.status === 401) {
         return { ok: false, kind: 'auth-required', message: 'Please sign in again.' };
       }
     }

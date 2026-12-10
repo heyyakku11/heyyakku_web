@@ -199,7 +199,7 @@ function LinkIcon({ size = 13 }: { size?: number }) {
 }
 
 /** Share preview — mirrors app CheckShareCard proportions, border, and option chrome. */
-function PreviewCard({ made }: { made: MadeCheck }) {
+export function PreviewCard({ made }: { made: MadeCheck }) {
   const title = made.title.trim();
   const question = made.question.trim() || title;
   const showTitle = !!title && title.toLowerCase() !== question.toLowerCase();
@@ -533,6 +533,7 @@ export function CheckCreate() {
   if (phase === 'done' && made) {
     return (
       <CardLiveScreen
+        shareCode={made.shareCode}
         url={voteUrl(made.shareCode)}
         question={made.question || made.title}
         onStay={() => navigate('/')}
@@ -544,6 +545,7 @@ export function CheckCreate() {
     const url = voteUrl(made.shareCode);
     return (
       <CardShareScreen
+        shareCode={made.shareCode}
         preview={<PreviewCard made={made} />}
         url={url}
         question={made.question || made.title}
