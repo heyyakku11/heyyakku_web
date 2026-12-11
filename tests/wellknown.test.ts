@@ -55,9 +55,15 @@ test('fingerprints are defined in the appsettings files and are valid', () => {
     const fps = normalizeFingerprints(loadSettings(env).android.sha256Fingerprints);
     assert.deepEqual(fps, [FP], env);
   }
-  // Production is currently signed with the debug key; replace/extend with the Play App Signing
-  // (and upload) certificate SHA-256 once distributed via Play.
+  // FP is the debug key. Production also needs the Play App Signing certificate SHA-256
+  // (see README "Android App Links"); update this expectation when it is added.
   assert.deepEqual(normalizeFingerprints(loadSettings('production').android.sha256Fingerprints), [FP]);
+});
+
+test('fingerprint placeholders are never published', () => {
+  const placeholder = 'REPLACE_WITH_PLAY_APP_SIGNING_SHA256';
+  assert.deepEqual(normalizeFingerprints([FP, placeholder]), [FP]);
+  assert.deepEqual(normalizeFingerprints([placeholder]), []);
 });
 
 test('no environment may ship an empty fingerprint list', () => {

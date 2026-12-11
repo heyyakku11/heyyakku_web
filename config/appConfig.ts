@@ -77,9 +77,18 @@ export function mergeSettings<T extends object>(base: T, override: object): T {
   return out as T;
 }
 
-/** Trims, uppercases, de-duplicates and validates a list of SHA-256 fingerprints. */
+/** Entries starting with this are reminders for a certificate not yet available; never published. */
+export const FINGERPRINT_PLACEHOLDER_PREFIX = 'REPLACE_WITH_';
+
+export const isFingerprintPlaceholder = (value: string): boolean =>
+  value.trim().startsWith(FINGERPRINT_PLACEHOLDER_PREFIX);
+
+/** Trims, uppercases, de-duplicates and validates a list of SHA-256 fingerprints, skipping placeholders. */
 export function normalizeFingerprints(raw: readonly string[] | undefined): string[] {
-  const list = (raw ?? []).map((s) => s.trim().toUpperCase()).filter(Boolean);
+  const list = (raw ?? [])
+    .filter((s) => !isFingerprintPlaceholder(s))
+    .map((s) => s.trim().toUpperCase())
+    .filter(Boolean);
   for (const fp of list) {
     if (!FINGERPRINT_RE.test(fp)) {
       throw new Error(`Invalid SHA-256 fingerprint "${fp}". Expected 32 colon separated hex bytes.`);

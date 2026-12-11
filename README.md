@@ -31,6 +31,29 @@ Runs high-speed lint checks across the codebase.
 
 ---
 
+## Android App Links
+
+`https://www.heyyakku.com/.well-known/assetlinks.json` is generated at build time by `config/appConfigPlugin.ts` (do not add a static copy in `public/`). The package name and SHA-256 fingerprints come from `config/appsettings.json` for production and `config/appsettings.{env}.json` for other environments. `vercel.json` sets its `Content-Type`.
+
+### Adding the Play App Signing fingerprint
+
+`REPLACE_WITH_PLAY_APP_SIGNING_SHA256` in `config/appsettings.json` is a placeholder. The build skips it and prints a warning, so until it is replaced, apps installed from Google Play will **not** pass App Link verification.
+
+1. Upload the first app bundle in Google Play Console with Play App Signing enabled.
+2. Open the app's **App signing** page (search "App signing" in Play Console) and copy the **SHA-256 certificate fingerprint** under **App signing key certificate**.
+3. Replace the placeholder with that value. To also verify release builds you install directly (not through Play), add the **upload key certificate** SHA-256 as another entry.
+4. The other entry, starting `B7:99:7D`, is a local debug key. Remove it once the real fingerprint is in, unless you still need debug-signed `com.yakku.app` builds to open links.
+5. Update the production expectation in `tests/wellknown.test.ts`, run `npm test`, then deploy.
+
+### Verify after deploying
+
+```bash
+curl -i https://www.heyyakku.com/.well-known/assetlinks.json
+```
+Expect `200`, `Content-Type: application/json`, no `Location` header, and the new fingerprint.
+
+---
+
 ## Centralized Design Tokens (`src/design-tokens.js`)
 
 All visual attributes across the entire application are managed through a single, centralized configuration file:

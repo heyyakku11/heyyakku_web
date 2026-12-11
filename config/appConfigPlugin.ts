@@ -4,6 +4,7 @@ import { loadEnv } from 'vite';
 import {
   // buildAppleAssociation, // TODO(ios): re-enable together with the Apple Team ID below.
   buildAssetLinks,
+  isFingerprintPlaceholder,
   mergeSettings,
   normalizeFingerprints,
   resolveEnvironment,
@@ -62,6 +63,11 @@ export function appConfigPlugin(): Plugin {
       if (fingerprints.length === 0) {
         console.warn(
           `[app-config] No android.sha256Fingerprints in appsettings for "${environment}"; assetlinks.json will have none.`,
+        );
+      }
+      for (const placeholder of (settings.android.sha256Fingerprints ?? []).filter(isFingerprintPlaceholder)) {
+        console.warn(
+          `[app-config] "${placeholder}" is still a placeholder for "${environment}"; it is left out of assetlinks.json (see README "Android App Links").`,
         );
       }
       // teamId = env.VITE_APPLE_TEAM_ID ?? process.env.VITE_APPLE_TEAM_ID ?? teamId;
