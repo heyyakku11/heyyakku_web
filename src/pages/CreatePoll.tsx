@@ -486,6 +486,7 @@ export function CreatePoll() {
       <CardShareScreen
         shareCode={poll.shareCode}
         preview={<PreviewCard poll={poll} />}
+        storyColor={poll.backgroundColor || undefined}
         url={url}
         question={poll.question}
         onBack={() => navigate(-1)}

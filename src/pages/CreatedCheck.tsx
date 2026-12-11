@@ -21,6 +21,7 @@ export function CreatedCheck() {
       <CardShareScreen
         shareCode={shareCode}
         preview={made ? <PreviewCard made={made} /> : null}
+        storyColor={made?.backgroundColor || undefined}
         url={url}
         question={question}
         // Back to the check, to change the pick before sharing.

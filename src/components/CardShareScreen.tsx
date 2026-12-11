@@ -1,6 +1,9 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { androidStoreUrl, iosStoreUrl, mobilePlatform } from '../lib/openApp.ts';
 import { trackShare, type ShareDestination } from '../lib/shareTracking.ts';
+import { renderStoryImage, shareStoryImage, STORY_HEIGHT, STORY_WIDTH } from '../lib/storyImage.ts';
+import { showToast } from '../lib/toast.ts';
+import { StoryTipSheet, storyTipHidden } from './StoryTipSheet.tsx';
 
 /** Mirrors YakkuPalette + card_share_screen / share_destinations.dart */
 const ui = {
@@ -26,20 +29,24 @@ async function copyLink(url: string): Promise<boolean> {
   }
 }
 
-function shareNative(url: string, question: string) {
-  if (navigator.share) {
-    void navigator.share({ title: 'Yakku', text: question, url }).catch(() => undefined);
-    return;
-  }
+/** Must run directly in the tap, or the browser blocks the new tab. */
+function openTab(url: string) {
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/** For apps that cannot be handed the link: copy it, say so, and open them. Same as the app. */
+function copyThenOpen(url: string, target: string, message: string) {
   void copyLink(url);
+  openTab(target);
+  showToast(message);
 }
 
 function shareWhatsApp(url: string, question: string) {
-  window.open(`https://wa.me/?text=${encodeURIComponent(`${question}\n${url}`)}`, '_blank', 'noopener,noreferrer');
+  openTab(`https://wa.me/?text=${encodeURIComponent(`${question}\n\nVote here: ${url}`)}`);
 }
 
 function shareFacebook(url: string) {
-  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
+  openTab(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`);
 }
 
 function Glyph({ size, children }: { size: number; children: ReactNode }) {
@@ -96,7 +103,7 @@ const DESTINATIONS: Destination[] = [
     bg: 'linear-gradient(135deg, #FEDA75 0%, #FA7E1E 28%, #D62976 58%, #962FBF 82%, #4F5BD5 100%)',
     iconColor: ui.white,
     icon: glyphs.instagram,
-    run: (url, question) => shareNative(url, question),
+    run: (url) => copyThenOpen(url, 'https://www.instagram.com/direct/inbox/', 'Link copied. Paste it in Instagram.'),
   },
   {
     key: 'whatsapp',
@@ -112,7 +119,8 @@ const DESTINATIONS: Destination[] = [
     bg: ui.snapchat,
     iconColor: '#000',
     icon: glyphs.snapchat,
-    run: (url, question) => shareNative(url, question),
+    run: (url) =>
+      copyThenOpen(url, `https://www.snapchat.com/scan?attachmentUrl=${encodeURIComponent(url)}`, 'Link copied. Paste it in Snapchat if needed.'),
   },
   {
     key: 'facebook',
@@ -129,7 +137,7 @@ const DESTINATIONS: Destination[] = [
     iconColor: ui.white,
     icon: glyphs.link,
     run: async (url) => {
-      await copyLink(url);
+      if (!(await copyLink(url))) showToast("Couldn't copy the link.");
     },
   },
 ];
@@ -268,6 +276,27 @@ function StoryButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** Tells the person sharing a story where to drop the link (the app's AddLinkStoryHint). */
+function AddLinkHint() {
+  return (
+    <div style={{ background: ui.white, borderRadius: 18, padding: '12px 18px', textAlign: 'center', boxShadow: '0 6px 16px rgba(33, 25, 29, 0.1)' }}>
+      <div style={{ color: '#E10600', fontSize: 12, fontWeight: 900, letterSpacing: 0.4 }}>!! ADD YOUR LINK !!</div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 6, fontSize: 10, fontWeight: 800 }}>
+        <span>Find on top</span>
+        <span>&gt;</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={ui.ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 3h8l6 6v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" />
+          <path d="M8.5 14c2 2.6 5 2.6 7 0M9 10h.01M15 10h.01" />
+        </svg>
+        <span>&gt;</span>
+        <span style={{ border: `1.3px solid ${ui.ink}`, borderRadius: 6, padding: '2px 5px', fontWeight: 900 }}>LINK</span>
+        <span>&gt;</span>
+        <span>Paste</span>
+      </div>
+    </div>
+  );
+}
+
 function openStore() {
   const platform = mobilePlatform();
   window.open(platform === 'ios' ? iosStoreUrl : androidStoreUrl, '_blank', 'noopener,noreferrer');
@@ -280,6 +309,7 @@ function openStore() {
 export function CardShareScreen({
   shareCode,
   preview,
+  storyColor = '#FFDFE8',
   url,
   question,
   title,
@@ -288,12 +318,38 @@ export function CardShareScreen({
 }: {
   shareCode: string;
   preview: ReactNode;
+  /** The card's colour; the Story background is a lighter tint of it. */
+  storyColor?: string;
   url: string;
   question: string;
   title?: string;
   onBack?: () => void;
   onContinue: () => void;
 }) {
+  const storyRef = useRef<HTMLDivElement>(null);
+  const storyImage = useRef<Promise<File | null>>(Promise.resolve(null));
+  const [showTip, setShowTip] = useState(false);
+
+  // Made ahead of the tap: browsers only allow sharing right after one.
+  useEffect(() => {
+    if (!storyRef.current) return;
+    storyImage.current = renderStoryImage(storyRef.current).catch(() => null);
+  }, [shareCode]);
+
+  const shareStory = async () => {
+    setShowTip(false);
+    const image = await storyImage.current;
+    if (!image) {
+      showToast("Couldn't create the story image. The link is copied.");
+      return;
+    }
+    const outcome = await shareStoryImage(image);
+    if (outcome === 'cancelled') return;
+    if (outcome === 'saved') showToast('Image saved. Add it to your Instagram Story.');
+    trackShare(shareCode, 'instagram');
+    onContinue();
+  };
+
   const shell: CSSProperties = {
     minHeight: '100dvh',
     background: ui.cream,
@@ -357,9 +413,9 @@ export function CardShareScreen({
 
         <StoryButton
           onClick={() => {
-            trackShare(shareCode, 'instagram');
-            shareNative(url, question);
-            onContinue();
+            void copyLink(url);
+            if (storyTipHidden()) void shareStory();
+            else setShowTip(true);
           }}
         />
 
@@ -367,6 +423,32 @@ export function CardShareScreen({
         <div style={{ flex: 1, minHeight: 22 }} />
 
         <ShareDestinationRow shareCode={shareCode} url={url} question={question} onShared={onContinue} />
+      </div>
+
+      {showTip && <StoryTipSheet onOpen={() => void shareStory()} onClose={() => setShowTip(false)} />}
+
+      {/* Off screen: the 9:16 picture that is shared to the Story. */}
+      <div aria-hidden="true" style={{ position: 'fixed', left: -10000, top: 0 }}>
+        <div
+          ref={storyRef}
+          style={{
+            width: STORY_WIDTH,
+            height: STORY_HEIGHT,
+            boxSizing: 'border-box',
+            padding: '0 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 40,
+            background: `color-mix(in srgb, ${storyColor} 65%, white)`,
+            fontFamily: ui.body,
+            color: ui.ink,
+          }}
+        >
+          <div style={{ width: '100%' }}>{preview}</div>
+          <AddLinkHint />
+        </div>
       </div>
     </div>
   );

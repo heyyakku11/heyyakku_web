@@ -762,6 +762,82 @@ svg {
   cursor: pointer;
 }
 
+/* Link-sticker tip before sharing to an Instagram Story (inside a .report-sheet) */
+.story-tip-tag {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #D8F3E4;
+  color: #1B8A45;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-align: center;
+}
+
+.story-tip-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 6px 0 10px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.story-tip-steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  counter-increment: step;
+}
+
+.story-tip-steps li::before {
+  content: counter(step);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #FBE1E9;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.story-tip-open {
+  flex-shrink: 0;
+  height: 52px;
+  border: none;
+  border-radius: 999px;
+  background: #D02E62;
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: #1B1418;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
 @media (min-width: 640px) {
   .report-overlay {
     align-items: center;

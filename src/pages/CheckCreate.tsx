@@ -547,6 +547,7 @@ export function CheckCreate() {
       <CardShareScreen
         shareCode={made.shareCode}
         preview={<PreviewCard made={made} />}
+        storyColor={made.backgroundColor || undefined}
         url={url}
         question={made.question || made.title}
         onBack={() => navigate(-1)}
