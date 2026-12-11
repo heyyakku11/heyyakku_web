@@ -120,7 +120,7 @@ test('public config exposes only environment, package and bundle id', () => {
 });
 
 test('SPA fallback rewrite never captures /.well-known or /api', () => {
-  const spa = vercel.rewrites.find((r) => r.destination === '/index.html');
+  const spa = vercel.rewrites.find((r) => r.destination === '/app.html');
   assert.ok(spa);
   const re = new RegExp(`^${spa.source}$`);
   assert.ok(re.test('/vote/0cbe6985-219f-4ed7-b780-b93fe2be5fe1'));

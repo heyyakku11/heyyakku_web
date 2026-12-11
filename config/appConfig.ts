@@ -6,6 +6,8 @@ export type AppEnvironment = (typeof APP_ENVIRONMENTS)[number];
 
 export interface AppSettings {
   environment: AppEnvironment;
+  /** Production origin for canonical URLs and the sitemap. Only used by production builds. */
+  seo?: { siteUrl: string };
   android: {
     packageName: string;
     /** SHA-256 signing certificate fingerprint(s) for this environment (public, safe to commit). */

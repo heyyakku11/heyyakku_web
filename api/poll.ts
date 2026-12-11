@@ -103,7 +103,7 @@ export function renderPreviewHtml(opts: {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title>
 <meta name="description" content="${e(description)}">
-${poll ? '' : '<meta name="robots" content="noindex">\n'}<link rel="canonical" href="${e(pollUrl)}">
+<meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:title" content="${e(title)}">

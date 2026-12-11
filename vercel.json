@@ -1,6 +1,11 @@
 {
   "headers": [
     {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": ".*\\.vercel\\.app" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/.well-known/assetlinks.json",
       "headers": [
         { "key": "Content-Type", "value": "application/json" },
@@ -17,6 +22,8 @@
   ],
   "rewrites": [
     { "source": "/poll/:id", "destination": "/api/poll?id=:id" },
-    { "source": "/((?!api/|[.]well-known/).*)", "destination": "/index.html" }
+    { "source": "/policy", "destination": "/policy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/((?!api/|[.]well-known/|robots[.]txt$|sitemap[.]xml$).*)", "destination": "/app.html" }
   ]
 }
