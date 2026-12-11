@@ -1,7 +1,8 @@
+import { TruthSticker } from './TruthSticker.tsx';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchWeeklyChecks, type WeeklyCheck } from '../lib/checkApi.ts';
-import { ck, ShareIcon, Sticker } from './checkUi.tsx';
+import { ck, ShareIcon } from './checkUi.tsx';
 
 // "This week's drop": every check in one uniform vertical list, shown under the voted card.
 
@@ -90,7 +91,7 @@ function CheckCard({ check, onOpen }: { check: WeeklyCheck; onOpen: () => void }
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <Sticker text={check.theme.sticker} size={14} color={check.theme.stickerColor} />
+        <TruthSticker size={18} color={check.theme.stickerColor} />
       </div>
       <h3 style={{ margin: 0, fontFamily: ck.heading, fontSize: 'clamp(20px, 6vw, 26px)', fontWeight: 800, color: check.theme.headingColor, lineHeight: 1.15, overflowWrap: 'anywhere' }}>{check.theme.heading || check.question}</h3>
       {check.question && check.question !== check.theme.heading && (

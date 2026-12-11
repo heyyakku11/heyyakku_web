@@ -1,7 +1,7 @@
+import { TruthSticker } from '../components/TruthSticker.tsx';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchWeeklyChecks, type WeeklyCheck } from '../lib/checkApi.ts';
-import { CHECK_STICKER } from '../lib/checkTheme.ts';
 import { androidStoreUrl, iosStoreUrl, mobilePlatform } from '../lib/openApp.ts';
 import { authPathFor, ensureAuthSession } from '../lib/sessionAuth.ts';
 
@@ -46,6 +46,23 @@ const cardShell: CSSProperties = {
   flexDirection: 'column',
 };
 
+/** Placeholder in the shape of the carousel and the button under it, shown while the checks load. */
+function LiveCheckSkeleton() {
+  return (
+    <div role="status" aria-label="Loading">
+      <div style={{ display: 'flex', gap: 16, overflow: 'hidden', padding: '6px 20px 14px' }}>
+        {[0, 1].map((card) => (
+          <div key={card} className="shimmer" style={cardShell} />
+        ))}
+      </div>
+      <div className="shimmer" style={{ width: 60, height: 8, margin: '0 auto', borderRadius: 999 }} />
+      <div style={{ padding: '22px 20px 0' }}>
+        <div className="shimmer" style={{ height: 60, borderRadius: 999 }} />
+      </div>
+    </div>
+  );
+}
+
 function LiveCheckCard({ check, onAsk }: { check: WeeklyCheck; onAsk: () => void }) {
   const theme = check.theme;
   const heading = (theme.heading || check.title || 'Check').toUpperCase();
@@ -81,25 +98,7 @@ function LiveCheckCard({ check, onAsk }: { check: WeeklyCheck; onAsk: () => void
         >
           {heading}
         </span>
-        <span
-          aria-hidden="true"
-          style={{
-            transform: 'rotate(6deg)',
-            background: '#fff',
-            border: `1.3px solid ${ui.border}`,
-            borderRadius: 10,
-            padding: '6px 10px',
-            fontFamily: ui.script,
-            color: theme.stickerColor || ui.accent,
-            fontSize: 13,
-            lineHeight: 1.15,
-            textAlign: 'center',
-            maxWidth: 108,
-            flexShrink: 0,
-          }}
-        >
-          {theme.sticker || CHECK_STICKER}
-        </span>
+        <TruthSticker size={19} color={theme.stickerColor || ui.accent} />
       </div>
       <h2
         style={{
@@ -136,51 +135,68 @@ function LiveCheckCard({ check, onAsk }: { check: WeeklyCheck; onAsk: () => void
   );
 }
 
+/** The tilted labels on the "Want more?" card; `left` and `tilt` scatter them. */
+const IDEA_STICKERS = [
+  { label: 'Questions worth asking', bg: '#FFE1CC', color: '#231A1E', left: '0%', tilt: -4 },
+  { label: 'Real talk', bg: '#DCE9FF', color: '#231A1E', left: '2%', tilt: 5 },
+  { label: 'Love & crush ♥', bg: ui.accent, color: '#fff', left: '42%', tilt: -6 },
+  { label: 'Just for fun', bg: '#FFC93C', color: '#231A1E', left: '7%', tilt: -3 },
+];
+
 function DownloadIdeasCard() {
   return (
     <article
       style={{
         ...cardShell,
         background: '#fff',
-        border: `1.5px dashed ${ui.border}`,
-        boxShadow: `5px 5px 0 0 ${ui.border}`,
-        padding: '20px 16px 16px',
-        color: ui.ink,
+        border: '2px dashed #231A1E',
+        padding: '18px 18px 16px',
+        color: '#231A1E',
       }}
     >
-      <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.8, color: ui.accent }}>MORE CHECKS</span>
-      <h2 style={{ margin: '14px 0 16px', fontFamily: ui.heading, fontSize: 28, fontWeight: 800, letterSpacing: -0.5, lineHeight: 1.1 }}>
-        Get more ideas
+      <h2 style={{ margin: 0, fontFamily: ui.display, fontSize: 28, fontWeight: 800, letterSpacing: -0.8, lineHeight: 1.1 }}>
+        Want{' '}
+        {/* Yellow marker stroke behind the lower half of the word. */}
+        <span style={{ background: 'linear-gradient(transparent 56%, #FFC93C 56%, #FFC93C 94%, transparent 94%)', padding: '0 3px' }}>
+          more?
+        </span>
       </h2>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {[
-          { label: 'Real talk', bg: '#C9E4FF' },
-          { label: 'Questions worth asking', bg: '#FFC9A8' },
-          { label: 'Mirror check', bg: '#FFD0E0' },
-          { label: 'Just for fun', bg: '#FFE58A' },
-        ].map((tag) => (
+      <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(35, 26, 30, 0.65)' }}>The juicy ones are in the app.</p>
+
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 7, padding: '6px 0' }}>
+        {IDEA_STICKERS.map((sticker) => (
           <span
-            key={tag.label}
+            key={sticker.label}
             style={{
-              background: tag.bg,
-              borderRadius: 999,
-              padding: '8px 12px',
-              fontSize: 12,
+              alignSelf: 'flex-start',
+              marginLeft: sticker.left,
+              transform: `rotate(${sticker.tilt}deg)`,
+              background: sticker.bg,
+              color: sticker.color,
+              border: '1.5px solid #231A1E',
+              borderRadius: 8,
+              boxShadow: '-1px 3px 0 #231A1E',
+              padding: '2px 10px 3px',
+              fontFamily: "'Caveat', cursive",
+              fontSize: 18,
               fontWeight: 700,
-              color: ui.ink,
+              lineHeight: 1.15,
+              whiteSpace: 'nowrap',
             }}
           >
-            {tag.label}
+            {sticker.label}
           </span>
         ))}
       </div>
+
       <button
         type="button"
         onClick={openStore}
         style={{
-          marginTop: 'auto',
-          width: '100%',
-          height: 44,
+          alignSelf: 'flex-start',
+          flexShrink: 0,
+          height: 42,
+          padding: '0 20px',
           border: 'none',
           borderRadius: 999,
           background: ui.accent,
@@ -191,7 +207,7 @@ function DownloadIdeasCard() {
           cursor: 'pointer',
         }}
       >
-        Download the app
+        Get Yakku
       </button>
     </article>
   );
@@ -302,7 +318,7 @@ export function LiveCheck() {
           <button
             type="button"
             aria-label="Back"
-            onClick={() => navigate(-1)}
+            onClick={() => navigate('/', { replace: true })}
             style={{ background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: ui.ink, padding: 0, lineHeight: 1 }}
           >
             ‹
@@ -340,11 +356,7 @@ export function LiveCheck() {
             </div>
           )}
 
-          {!failed && checks === null && (
-            <p role="status" style={{ textAlign: 'center', color: ui.muted, marginTop: 48 }}>
-              Loading…
-            </p>
-          )}
+          {!failed && checks === null && <LiveCheckSkeleton />}
 
           {!failed && checks && (
             <>

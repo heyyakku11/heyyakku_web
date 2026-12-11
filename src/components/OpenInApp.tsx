@@ -16,23 +16,21 @@ export function OpenInApp({ route, shareCode }: { route: AppDeepLinkRoute; share
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: 8,
-        height: 44,
-        padding: '0 14px 0 8px',
+        height: 36,
+        padding: '0 16px',
         boxSizing: 'border-box',
         borderRadius: 999,
-        border: '1.5px solid #D02E62',
-        background: 'rgba(208, 46, 98, 0.08)',
-        color: '#D02E62',
-        fontSize: 14,
+        border: 'none',
+        background: '#D02E62',
+        color: '#FFFFFF',
+        fontSize: 13,
         fontWeight: 700,
         textDecoration: 'none',
         whiteSpace: 'nowrap',
         WebkitTapHighlightColor: 'transparent',
       }}
     >
-      <img src="/appIcon.png" alt="" width={28} height={28} style={{ borderRadius: 8, display: 'block' }} />
-      Open in Yakku
+      Open in app
     </a>
   );
 }

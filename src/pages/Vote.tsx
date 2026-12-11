@@ -1,3 +1,4 @@
+import { VoteSkeleton } from '../components/VoteSkeleton.tsx';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SentAnonymously } from '../components/SentAnonymously.tsx';
@@ -10,6 +11,7 @@ import {
 } from '../components/VoteCard.tsx';
 import { VoteEdgeCase } from '../components/VoteEdgeCase.tsx';
 import { OpenInApp } from '../components/OpenInApp.tsx';
+import { ReportCard } from '../components/ReportCard.tsx';
 import {
   fetchSharedContent,
   getVotePhase,
@@ -24,7 +26,7 @@ import { voteResultPath } from '../lib/voteLinks.ts';
 type LoadState = { kind: 'loading' } | { kind: 'not-found' } | { kind: 'error' } | { kind: 'ok'; content: SharedContentDto };
 type VoteStep = 'pick' | 'reason';
 /** Edge panel shown instead of the votable card (already answered / closed / unavailable). */
-type EdgeState = 'already-answered' | 'closed' | 'unavailable' | null;
+type EdgeState = 'already-answered' | 'closed' | 'unavailable' | 'reported' | null;
 
 const app = {
   primary: '#D02E62',
@@ -228,9 +230,7 @@ export function Vote() {
   if (state.kind === 'loading') {
     return (
       <VoteChrome background={app.pageFallback}>
-        <p role="status" style={{ textAlign: 'center', fontSize: 14, color: app.muted, marginTop: 48 }}>
-          Loading…
-        </p>
+        <VoteSkeleton />
       </VoteChrome>
     );
   }
@@ -332,6 +332,10 @@ export function Vote() {
           error={voteError}
           onReason={setReason}
           onSend={() => handleSubmit(true)}
+          onBack={() => {
+            setVoteError(null);
+            setStep('pick');
+          }}
           onSkip={() => {
             setReason('');
             void handleSubmit(false);
@@ -344,7 +348,12 @@ export function Vote() {
   return (
     <VoteChrome
       background={background}
-      headerAction={<OpenInApp route="vote" shareCode={content.shareCode || shareCode} />}
+      headerAction={
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <OpenInApp route="vote" shareCode={content.shareCode || shareCode} />
+          <ReportCard shareCode={content.shareCode || shareCode} onReported={() => setEdge('reported')} />
+        </div>
+      }
     >
       <VotePickStep
         content={content}

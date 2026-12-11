@@ -299,18 +299,23 @@ export function Auth() {
         <BackIcon />
       </button>
 
-      <p style={{ margin: '14px 0 0', fontFamily: ui.heading, fontSize: 28, fontWeight: 800, letterSpacing: -0.8, lineHeight: 1 }}>
-        Yakku<span style={{ color: ui.accent }}>.</span>
-      </p>
-      <h1 style={{ margin: '28px 0 22px', fontFamily: ui.heading, fontSize: 34, fontWeight: 700, letterSpacing: -0.8, lineHeight: 1.05 }}>
-        Sign up
+      <h1 style={{ margin: '16px 0 10px', fontFamily: ui.heading, fontSize: 'clamp(26px, 8vw, 32px)', fontWeight: 800, letterSpacing: -1, lineHeight: 1.1 }}>
+        You&rsquo;re one step away
       </h1>
+      <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.4, color: ui.muted }}>
+        Sign up to send your card. Takes 10 seconds.
+      </p>
 
-      <div style={{ background: ui.mint, borderRadius: 16, padding: '15px 16px', display: 'flex', gap: 12, alignItems: 'center' }}>
+      <div style={{ background: ui.mint, borderRadius: 18, padding: '14px 16px', display: 'flex', gap: 14, alignItems: 'flex-start' }}>
         <span style={{ flexShrink: 0, lineHeight: 0 }}>
           <ShieldIcon />
         </span>
-        <p style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.35 }}>Private and anonymous. Always.</p>
+        <div>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 800, lineHeight: 1.35 }}>They&rsquo;ll never know it&rsquo;s you.</p>
+          <p style={{ margin: '4px 0 0', fontSize: 13, lineHeight: 1.35, color: ui.mintTitle }}>
+            Not your number. Not what you picked.
+          </p>
+        </div>
       </div>
 
       <form
@@ -319,16 +324,16 @@ export function Auth() {
           e.preventDefault();
           void requestCode();
         }}
-        style={{ display: 'flex', flexDirection: 'column', flex: 1, marginTop: 28 }}
+        style={{ display: 'flex', flexDirection: 'column', flex: 1, marginTop: 18 }}
       >
-        <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: ui.label, marginBottom: 10 }}>
+        <span style={{ display: 'block', fontSize: 13, fontWeight: 800, color: ui.ink, marginBottom: 8 }}>
           Phone number
         </span>
         <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
           <div
             aria-hidden="true"
             style={{
-              width: 64,
+              width: 62,
               height: 54,
               flexShrink: 0,
               display: 'flex',
@@ -365,11 +370,11 @@ export function Auth() {
               padding: '0 18px',
               background: '#fff',
               borderRadius: 16,
-              border: `1.6px solid ${ui.accent}`,
+              border: `1.4px solid ${ui.accent}`,
               outline: 'none',
               fontFamily: ui.body,
               fontSize: 16,
-              fontWeight: 800,
+              fontWeight: 500,
               color: ui.ink,
               letterSpacing: 0.2,
             }}
@@ -377,7 +382,7 @@ export function Auth() {
         </div>
         {showPhoneError && <FieldError message={phoneError(phone) ?? ''} />}
 
-        <label style={{ position: 'relative', alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 12, marginTop: 18, fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>
+        <label style={{ position: 'relative', alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 12, marginTop: 18, fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>
           <input
             type="checkbox"
             checked={adult}
@@ -429,7 +434,7 @@ export function Auth() {
           <Link to="/policy" style={{ color: ui.accent, textDecoration: 'underline', whiteSpace: 'nowrap' }}>
             Privacy policy
           </Link>
-          , and to get messages from Yakku on SMS and WhatsApp.
+          .
         </p>
       </form>
     </Shell>

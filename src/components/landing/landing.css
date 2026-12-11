@@ -567,7 +567,7 @@
 
 .landing-footer-links a {
   color: var(--landing-muted);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -581,6 +581,6 @@
 .landing-footer-note {
   margin: 0;
   color: var(--landing-muted);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }

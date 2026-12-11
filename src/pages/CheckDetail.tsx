@@ -1,9 +1,10 @@
+import { TruthSticker } from '../components/TruthSticker.tsx';
 import { resolveCheckTheme } from '../lib/checkTheme.ts';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { clearPending, fetchWeeklyChecks, makeCheck, saveMade, savePending, type WeeklyCheck } from '../lib/checkApi.ts';
 import { getAccessToken } from '../lib/authStore.ts';
-import { ck, Eyebrow, LetterBadge, letter, primaryPill, ShareIcon, Sticker } from '../components/checkUi.tsx';
+import { ck, Eyebrow, LetterBadge, letter, primaryPill, ShareIcon } from '../components/checkUi.tsx';
 
 // Mirrors check_detail_screen.dart: pick your own (secret) answer, then "Ask my friends".
 export function CheckDetail() {
@@ -99,7 +100,7 @@ export function CheckDetail() {
               <Eyebrow>THIS WEEK'S DROP</Eyebrow>
               <span style={{ fontSize: 13, color: ck.muted }}>Ends Sunday</span>
             </div>
-            <Sticker text={theme.sticker} size={20} color={theme.stickerColor} />
+            <TruthSticker size={22} color={theme.stickerColor} />
           </div>
           <h1 style={{ margin: 0, fontFamily: ck.heading, fontSize: 36, fontWeight: 800, letterSpacing: -0.8, lineHeight: 1.1, color: theme.headingColor }}>
             {theme.heading || question0}

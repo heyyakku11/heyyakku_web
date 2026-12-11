@@ -30,6 +30,12 @@ export interface WeeklyCheck {
 }
 
 export interface MadeCheck {
+  /** The made card's id, the weekly check it came from, and the maker's current pick. */
+  id: string;
+  checkId: string;
+  optionId: string;
+  /** Set once it is shared. It is live then and the pick can't change. */
+  shared?: boolean;
   shareCode: string;
   question: string;
   title: string;
@@ -194,6 +200,9 @@ export async function makeCheck(checkId: string, checkOptionId: string): Promise
     return {
       ok: true,
       check: {
+        id: str(d.id),
+        checkId,
+        optionId: checkOptionId,
         shareCode: d.shareCode,
         question: str(d.question),
         title: str(d.title),
@@ -202,6 +211,28 @@ export async function makeCheck(checkId: string, checkOptionId: string): Promise
         optionTexts: options.map((o) => str(o.text)).filter(Boolean),
       },
     };
+  } catch {
+    return { ok: false, kind: 'error', message: "Couldn't reach Yakku. Check your connection and try again." };
+  }
+}
+
+/** Changes the maker's own pick. Only possible before the card is shared (409 after). */
+export async function updateMyCheckAnswer(made: MadeCheck, checkOptionId: string): Promise<MakeResult> {
+  try {
+    if (!getAccessToken()) return { ok: false, kind: 'auth-required', message: 'Please sign in first.' };
+    const res = await fetch(`${apiBase()}/api/v1/checks/mine/${encodeURIComponent(made.id)}/answer`, {
+      method: 'PATCH',
+      headers: guestHeaders(null, { 'Content-Type': 'application/json' }),
+      credentials: 'include',
+      body: JSON.stringify({ checkOptionId }),
+    });
+    const body = await readEnvelope(res);
+    if (res.status === 401) {
+      clearTokens();
+      return { ok: false, kind: 'auth-required', message: 'Please sign in again.' };
+    }
+    if (!res.ok) return { ok: false, kind: 'error', message: message(body, "Couldn't save your answer. Please try again.") };
+    return { ok: true, check: { ...made, optionId: checkOptionId } };
   } catch {
     return { ok: false, kind: 'error', message: "Couldn't reach Yakku. Check your connection and try again." };
   }
@@ -258,13 +289,27 @@ export function saveMade(check: MadeCheck): void {
   }
 }
 
-export function loadMade(shareCode: string): MadeCheck | null {
+function readMade(): MadeCheck | null {
   try {
     const raw = sessionStorage.getItem(MADE_KEY);
-    if (!raw) return null;
-    const made = JSON.parse(raw) as MadeCheck;
-    return made.shareCode === shareCode ? made : null;
+    return raw ? (JSON.parse(raw) as MadeCheck) : null;
   } catch {
     return null;
   }
+}
+
+export function loadMade(shareCode: string): MadeCheck | null {
+  const made = readMade();
+  return made?.shareCode === shareCode ? made : null;
+}
+
+/** The card made from this weekly check that is not shared yet, so its pick can still change. */
+export function loadDraft(checkId: string): MadeCheck | null {
+  const made = readMade();
+  return made && made.id && made.checkId === checkId && !made.shared ? made : null;
+}
+
+export function markShared(shareCode: string): void {
+  const made = loadMade(shareCode);
+  if (made) saveMade({ ...made, shared: true });
 }

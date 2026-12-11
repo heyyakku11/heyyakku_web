@@ -10,8 +10,8 @@ export interface SentAnonymouslyProps {
 }
 
 const display = "'Bricolage Grotesque Bold', 'Outfit', sans-serif";
-const ink = '#161616';
-const yellow = '#FFD000';
+const ink = '#231A1E';
+const yellow = '#FFC93C';
 const crimson = '#D6285F';
 
 function CheckBadge() {
@@ -83,6 +83,8 @@ export function SentAnonymously({ onAskYours, onCrowd, onNotNow }: SentAnonymous
             padding: '34px 18px 18px',
             border: `2.5px solid ${ink}`,
             borderRadius: 24,
+            // Hard offset shadow: a thicker lower edge, nudged to the left.
+            boxShadow: `-1px 6px 0 ${ink}`,
             background: yellow,
             color: ink,
             textAlign: 'left',
@@ -101,6 +103,7 @@ export function SentAnonymously({ onAskYours, onCrowd, onNotNow }: SentAnonymous
               background: '#fff',
               border: `2px solid ${ink}`,
               borderRadius: 10,
+              boxShadow: `-1px 4px 0 ${ink}`,
               padding: '3px 12px 5px',
               fontFamily: "'Caveat', cursive",
               fontSize: 22,
@@ -148,7 +151,7 @@ export function SentAnonymously({ onAskYours, onCrowd, onNotNow }: SentAnonymous
           onClick={onCrowd}
           style={{
             width: '100%',
-            marginTop: 14,
+            marginTop: 20,
             padding: '16px 18px',
             border: 'none',
             borderRadius: 20,

@@ -274,8 +274,8 @@ function openStore() {
 }
 
 /**
- * Card preview, Instagram Story button, and brand share row.
- * No back control and no Continue button; sharing moves the flow forward.
+ * Card preview, Instagram Story button, and brand share row, like the app's share screen.
+ * Back returns to the pick, which can still change; sharing makes the card live and moves on.
  */
 export function CardShareScreen({
   shareCode,
@@ -283,6 +283,7 @@ export function CardShareScreen({
   url,
   question,
   title,
+  onBack,
   onContinue,
 }: {
   shareCode: string;
@@ -290,6 +291,7 @@ export function CardShareScreen({
   url: string;
   question: string;
   title?: string;
+  onBack?: () => void;
   onContinue: () => void;
 }) {
   const shell: CSSProperties = {
@@ -312,9 +314,19 @@ export function CardShareScreen({
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
-          padding: '22px 18px 24px',
+          padding: '12px 18px 24px',
         }}
       >
+        {onBack && (
+          <button
+            type="button"
+            aria-label="Back"
+            onClick={onBack}
+            style={{ alignSelf: 'flex-start', width: 44, height: 44, background: 'none', border: 'none', padding: 0, textAlign: 'left', fontSize: 30, lineHeight: 1, color: ui.ink, cursor: 'pointer' }}
+          >
+            ‹
+          </button>
+        )}
         {title ? (
           <p
             style={{
@@ -331,14 +343,12 @@ export function CardShareScreen({
           </p>
         ) : null}
 
+        {/* Top aligned. The bottom padding covers the tilted card's overhang (about 18px), leaving a 20px gap. */}
         <div
           style={{
-            flex: 1,
             display: 'flex',
-            alignItems: 'center',
             justifyContent: 'center',
-            overflowY: 'auto',
-            padding: '8px 6px 16px',
+            padding: '0 6px 38px',
             boxSizing: 'border-box',
           }}
         >
@@ -353,7 +363,8 @@ export function CardShareScreen({
           }}
         />
 
-        <div style={{ height: 22 }} />
+        {/* Pushes the share row to the bottom, like a footer. */}
+        <div style={{ flex: 1, minHeight: 22 }} />
 
         <ShareDestinationRow shareCode={shareCode} url={url} question={question} onShared={onContinue} />
       </div>

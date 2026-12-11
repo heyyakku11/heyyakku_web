@@ -1,3 +1,4 @@
+import { VoteSkeleton } from '../components/VoteSkeleton.tsx';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SentAnonymously } from '../components/SentAnonymously.tsx';
@@ -228,9 +229,7 @@ export function PersonalityVote() {
   if (load.kind === 'loading') {
     return (
       <Chrome>
-        <p role="status" style={{ textAlign: 'center', fontSize: 14, color: ui.muted, marginTop: 48 }}>
-          Loading…
-        </p>
+        <VoteSkeleton />
       </Chrome>
     );
   }
@@ -304,8 +303,8 @@ export function PersonalityVote() {
   };
 
   const ready = picked.length === REQUIRED_TRAITS;
-  const ownerName = card.ownerAnonymousName.trim();
-  const title = ownerName ? `Describe ${ownerName} in 3 words` : 'Describe me in 3 words';
+  // The owner stays anonymous: their name is never shown here.
+  const title = 'Describe me in 3 words';
 
   return (
     <Chrome headerAction={<OpenInApp route="personality" shareCode={card.shareCode || shareCode} />}>

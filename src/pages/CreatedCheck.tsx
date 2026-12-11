@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CardLiveScreen, CardShareScreen } from '../components/CardShareScreen.tsx';
-import { loadMade } from '../lib/checkApi.ts';
+import { loadMade, markShared } from '../lib/checkApi.ts';
 import { voteAbsoluteUrl } from '../lib/voteLinks.ts';
 import { PreviewCard } from './CheckCreate.tsx';
 
@@ -9,8 +9,8 @@ import { PreviewCard } from './CheckCreate.tsx';
 export function CreatedCheck() {
   const { shareCode = '' } = useParams<{ shareCode: string }>();
   const navigate = useNavigate();
-  const [shared, setShared] = useState(false);
   const made = loadMade(shareCode);
+  const [shared, setShared] = useState(made?.shared === true);
   const question = made?.question || made?.title || 'Tap to see my card';
 
   const url = voteAbsoluteUrl(shareCode);
@@ -23,7 +23,12 @@ export function CreatedCheck() {
         preview={made ? <PreviewCard made={made} /> : null}
         url={url}
         question={question}
-        onContinue={() => setShared(true)}
+        // Back to the check, to change the pick before sharing.
+        onBack={made?.id ? () => navigate(`/check/${made.checkId}/create`, { replace: true }) : undefined}
+        onContinue={() => {
+          markShared(shareCode);
+          setShared(true);
+        }}
       />
     );
   }

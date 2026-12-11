@@ -1,18 +1,18 @@
-import type { ReactNode } from 'react';
 import { ck } from './checkUi.tsx';
 
 export interface AfterVoteProps {
   /** When the card closes. Drives "Your verdict lands in about N hours." */
   expiresAt?: string | null;
+  /** Set once results are in: did the voter pick what most people picked? No counts are shown. */
+  withCrowd?: boolean;
   /** Yellow card: ask what friends would say. */
   onFindOut: () => void;
-  children?: ReactNode;
 }
 
 const display = "'Bricolage Grotesque Bold', 'Outfit', sans-serif";
-const ink = '#161616';
-const yellow = '#FFD000';
-const cream = '#F6F1EC';
+const ink = '#231A1E';
+const yellow = '#FFC93C';
+const cream = '#FFF9F6';
 
 export function verdictWaitLine(expiresAt?: string | null, now = Date.now()): string {
   if (!expiresAt) return 'Your verdict lands in about 24 hours.';
@@ -22,84 +22,78 @@ export function verdictWaitLine(expiresAt?: string | null, now = Date.now()): st
   return `Your verdict lands in about ${hours} ${hours === 1 ? 'hour' : 'hours'}.`;
 }
 
-function ClockBadge() {
+function StatusIcon({ done }: { done: boolean }) {
   return (
-    <span
-      aria-hidden="true"
-      style={{
-        width: 36,
-        height: 36,
-        borderRadius: '50%',
-        background: yellow,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="8.25" />
-        <path d="M12 7.5V12.2L14.8 14" />
-      </svg>
-    </span>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={yellow} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d={done ? 'M7.5 12.3l3 3 6-6.3' : 'M12 6.5V12l3.5 2'} />
+    </svg>
   );
 }
 
 /**
- * "You're in" wait screen, shown after sign-in (from /vote/result) while the card is still open.
+ * "Are you with the crowd?", shown after sign-in (from /vote/result): a wait card while the card is
+ * still open, then only whether the voter went with the crowd.
  * The screen right after a vote is SentAnonymously.
  */
-export function AfterVote({ expiresAt, onFindOut, children }: AfterVoteProps) {
+export function AfterVote({ expiresAt, withCrowd, onFindOut }: AfterVoteProps) {
+  const done = withCrowd !== undefined;
+  const title = !done ? "You're in." : withCrowd ? "You're with the crowd." : 'You went your own way.';
+  const line = !done
+    ? verdictWaitLine(expiresAt)
+    : withCrowd
+      ? 'Most people picked the same as you.'
+      : 'Most people picked something else.';
+
   return (
-    <div style={{ minHeight: '100vh', background: cream, display: 'flex', justifyContent: 'center', fontFamily: ck.body }}>
+    <div style={{ minHeight: '100dvh', background: cream, display: 'flex', justifyContent: 'center', fontFamily: ck.body }}>
       <div
         style={{
           width: '100%',
           maxWidth: 440,
-          minHeight: '100vh',
+          minHeight: '100dvh',
           boxSizing: 'border-box',
-          padding: '28px 18px 32px',
+          padding: '20px 18px 32px',
           display: 'flex',
           flexDirection: 'column',
-          gap: 26,
+          gap: 28,
         }}
       >
         <section
-          aria-label="You're in"
+          aria-label={title}
           style={{
             background: ink,
             color: '#fff',
-            borderRadius: 28,
-            padding: '22px 20px 20px',
+            borderRadius: 22,
+            padding: '20px 18px 18px',
             boxSizing: 'border-box',
           }}
         >
-          <ClockBadge />
+          <StatusIcon done={done} />
           <h1
             role="status"
             style={{
-              margin: '16px 0 0',
+              margin: '12px 0 0',
               fontFamily: display,
-              fontSize: 34,
+              fontSize: 26,
               fontWeight: 700,
-              letterSpacing: -0.8,
-              lineHeight: 1.05,
+              letterSpacing: -0.6,
+              lineHeight: 1.1,
             }}
           >
-            You're in.
+            {title}
           </h1>
-          <p style={{ margin: '8px 0 0', fontSize: 15, lineHeight: 1.4, color: 'rgba(255,255,255,0.62)' }}>
-            {verdictWaitLine(expiresAt)}
-          </p>
+          <p style={{ margin: '12px 0 0', fontSize: 14, lineHeight: 1.4, color: 'rgba(255,255,255,0.75)' }}>{line}</p>
           <span
             style={{
               display: 'inline-flex',
-              marginTop: 16,
-              background: '#3A3538',
-              color: 'rgba(255,255,255,0.9)',
+              marginTop: 14,
+              background: 'rgba(255,255,255,0.14)',
+              color: '#fff',
               borderRadius: 999,
-              padding: '7px 12px',
-              fontSize: 13,
-              fontWeight: 600,
+              padding: '6px 10px',
+              fontSize: 12,
+              fontWeight: 700,
               lineHeight: 1.2,
             }}
           >
@@ -107,18 +101,17 @@ export function AfterVote({ expiresAt, onFindOut, children }: AfterVoteProps) {
           </span>
         </section>
 
-        {children}
-
         <button
           type="button"
           onClick={onFindOut}
           style={{
             position: 'relative',
             width: '100%',
-            marginTop: 8,
-            padding: '36px 18px 18px',
-            border: `2.5px solid ${ink}`,
-            borderRadius: 28,
+            padding: '28px 18px 18px',
+            border: `2px solid ${ink}`,
+            borderRadius: 22,
+            // Hard offset shadow, as on the "Your turn" card.
+            boxShadow: `-1px 6px 0 ${ink}`,
             background: yellow,
             color: ink,
             textAlign: 'left',
@@ -133,10 +126,11 @@ export function AfterVote({ expiresAt, onFindOut, children }: AfterVoteProps) {
               position: 'absolute',
               top: -16,
               left: 18,
-              transform: 'rotate(-8deg)',
+              transform: 'rotate(-5deg)',
               background: '#fff',
               border: `2px solid ${ink}`,
-              borderRadius: 12,
+              borderRadius: 10,
+              boxShadow: `-1px 4px 0 ${ink}`,
               padding: '3px 12px 5px',
               fontFamily: "'Caveat', cursive",
               fontSize: 22,
@@ -145,17 +139,17 @@ export function AfterVote({ expiresAt, onFindOut, children }: AfterVoteProps) {
               lineHeight: 1,
             }}
           >
-            While you wait...
+            {done ? 'Your turn' : 'While you wait...'}
           </span>
           <span
             style={{
               display: 'block',
               fontFamily: display,
-              fontSize: 30,
+              fontSize: 23,
               fontWeight: 700,
-              letterSpacing: -0.7,
-              lineHeight: 1.05,
-              maxWidth: 300,
+              letterSpacing: -0.5,
+              lineHeight: 1.08,
+              maxWidth: 280,
             }}
           >
             What do they really think about you?
@@ -166,12 +160,12 @@ export function AfterVote({ expiresAt, onFindOut, children }: AfterVoteProps) {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
-              marginTop: 18,
-              height: 52,
+              marginTop: 16,
+              height: 46,
               borderRadius: 999,
               background: ink,
               color: '#fff',
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: 700,
             }}
           >

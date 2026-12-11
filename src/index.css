@@ -630,3 +630,151 @@ svg {
   list-style: disc;
 }
 
+
+/* Loading placeholder for the vote pages */
+.vote-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.shimmer {
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(33, 25, 29, 0.07) 25%, rgba(33, 25, 29, 0.025) 50%, rgba(33, 25, 29, 0.07) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none; }
+}
+
+/* Report a card: flag button, then a bottom sheet (phones) or popup (wider screens) */
+.report-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1B1418;
+  cursor: pointer;
+}
+
+.report-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(27, 20, 24, 0.45);
+}
+
+.report-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 10px 18px 20px;
+  border-radius: 28px 28px 0 0;
+  background: #fff;
+  color: #1B1418;
+}
+
+.report-handle {
+  align-self: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 4px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: #E5D8DC;
+}
+
+.report-sheet h2 {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', 'Outfit', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.report-note {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: rgba(27, 20, 24, 0.55);
+}
+
+.report-option {
+  flex-shrink: 0;
+  height: 44px;
+  border: 1.5px solid rgba(27, 20, 24, 0.7);
+  border-radius: 999px;
+  background: #fff;
+  color: #1B1418;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-option:hover:not(:disabled) {
+  background: #FFF0F4;
+}
+
+.report-option:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.report-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #D02E62;
+  text-align: center;
+}
+
+.report-cancel {
+  flex-shrink: 0;
+  height: 44px;
+  margin-top: 4px;
+  border: none;
+  background: transparent;
+  color: rgba(27, 20, 24, 0.6);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .report-overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .report-sheet {
+    max-width: 380px;
+    padding: 24px 22px 18px;
+    border-radius: 24px;
+  }
+
+  .report-handle {
+    display: none;
+  }
+}

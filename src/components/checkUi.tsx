@@ -47,28 +47,6 @@ export function Eyebrow({ children }: { children: ReactNode }) {
   );
 }
 
-export function Sticker({ text, size = 22, color = ck.accent }: { text: string; size?: number; color?: string }) {
-  if (!text) return null;
-  return (
-    <span
-      style={{
-        transform: 'rotate(-4.6deg)',
-        background: 'rgba(255,255,255,0.72)',
-        border: '1.5px solid #000',
-        borderRadius: 10,
-        padding: '2px 10px',
-        fontFamily: ck.script,
-        fontSize: size,
-        color,
-        whiteSpace: 'nowrap',
-        flexShrink: 0,
-      }}
-    >
-      {text}
-    </span>
-  );
-}
-
 export function LetterBadge({ children, size = 30, filled = false, tone }: { children: ReactNode; size?: number; filled?: boolean; tone?: string }) {
   return (
     <span

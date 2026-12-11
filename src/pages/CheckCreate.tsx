@@ -1,12 +1,16 @@
 ﻿import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { TruthSticker } from '../components/TruthSticker.tsx';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   clearPending,
   fetchWeeklyChecks,
+  loadDraft,
   loadPending,
   makeCheck,
+  markShared,
   saveMade,
   savePending,
+  updateMyCheckAnswer,
   type MadeCheck,
   type WeeklyCheck,
 } from '../lib/checkApi.ts';
@@ -236,24 +240,7 @@ export function PreviewCard({ made }: { made: MadeCheck }) {
         >
           Yakku<span style={{ color: ui.accent }}>.</span>
         </span>
-        <span
-          style={{
-            transform: 'rotate(6deg)',
-            background: '#fff',
-            border: `1.5px solid ${ui.ink}`,
-            borderRadius: 8,
-            padding: '4px 8px',
-            fontFamily: "'Caveat', cursive",
-            fontWeight: 700,
-            color: ui.accent,
-            fontSize: 13,
-            lineHeight: 1.15,
-            textAlign: 'center',
-            whiteSpace: 'pre-line',
-          }}
-        >
-          {'No filters.\nJust truth.'}
-        </span>
+        <TruthSticker size={19} color={ui.accent} />
       </div>
 
       {showTitle && (
@@ -316,8 +303,12 @@ export function PreviewCard({ made }: { made: MadeCheck }) {
             >
               {letter(i)}
             </span>
+            {/* Blurred like the app: the answers stay a surprise until a friend opens the link. */}
             <span
+              aria-hidden="true"
               style={{
+                filter: 'blur(3px)',
+                userSelect: 'none',
                 fontSize: 13,
                 fontWeight: 600,
                 color: ui.ink,
@@ -400,11 +391,15 @@ export function CheckCreate() {
   const [authReady, setAuthReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
-  const [selected, setSelected] = useState<string | null>(null);
-  const [phase, setPhase] = useState<Phase>('guess');
+  // A card made but not shared yet: its pick is still open to change.
+  const [made, setMade] = useState<MadeCheck | null>(() => loadDraft(checkId ?? ''));
+  const [selected, setSelected] = useState<string | null>(made?.optionId ?? null);
+  const [shared, setShared] = useState(false);
+  // The share step is its own history entry, so Back returns to the pick.
+  const step = (location.state as { step?: Phase } | null)?.step;
+  const phase: Phase = shared ? 'done' : step === 'share' && made ? 'share' : 'guess';
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [made, setMade] = useState<MadeCheck | null>(null);
   const [stickerAngle, setStickerAngle] = useState(STICKER_BASE_TILT);
   const shakeRaf = useRef<number | null>(null);
 
@@ -509,13 +504,18 @@ export function CheckCreate() {
     if (!selected || sending) return;
     setSending(true);
     setError(null);
-    const result = await makeCheck(check.id, selected);
+    // Made already: only the pick can differ.
+    const result = !made
+      ? await makeCheck(check.id, selected)
+      : made.optionId === selected
+        ? ({ ok: true, check: made } as const)
+        : await updateMyCheckAnswer(made, selected);
     setSending(false);
     if (result.ok) {
       clearPending();
       saveMade(result.check);
       setMade(result.check);
-      setPhase('share');
+      navigate(createPath, { state: { ...(location.state as object | null), step: 'share' } });
       return;
     }
     if (result.kind === 'auth-required') {
@@ -549,7 +549,11 @@ export function CheckCreate() {
         preview={<PreviewCard made={made} />}
         url={url}
         question={made.question || made.title}
-        onContinue={() => setPhase('done')}
+        onBack={() => navigate(-1)}
+        onContinue={() => {
+          markShared(made.shareCode);
+          setShared(true);
+        }}
       />
     );
   }
@@ -583,7 +587,7 @@ export function CheckCreate() {
         <button
           type="button"
           aria-label="Back"
-          onClick={() => navigate('/live-check')}
+          onClick={() => navigate('/live-check', { replace: true })}
           style={{ alignSelf: 'flex-start', background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', padding: 0, color: ui.ink, lineHeight: 1 }}
         >
           ‹

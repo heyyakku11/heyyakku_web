@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-export type VoteEdgeKind = 'already-answered' | 'closed' | 'unavailable';
+export type VoteEdgeKind = 'already-answered' | 'closed' | 'unavailable' | 'reported';
 
 const ui = {
   primary: '#D02E62',
@@ -22,6 +22,10 @@ const COPY: Record<VoteEdgeKind, { title: string; body: string }> = {
   closed: {
     title: 'This card has closed',
     body: 'Cards stay open for 24 hours. The answers are in.',
+  },
+  reported: {
+    title: 'Thanks for telling us',
+    body: 'We check every report within 24 hours. Your report is anonymous.',
   },
   unavailable: {
     title: "This card isn't available",
@@ -126,6 +130,7 @@ function UnavailableIcon() {
 function EdgeIcon({ kind }: { kind: VoteEdgeKind }) {
   if (kind === 'already-answered') return <AlreadyIcon />;
   if (kind === 'closed') return <ClosedIcon />;
+  // The warning triangle: also used once a card has been reported.
   return <UnavailableIcon />;
 }
 
@@ -148,7 +153,7 @@ const askBtn: CSSProperties = {
 };
 
 /**
- * In-page edge states for /vote?share_code=…: already answered, closed, or unavailable.
+ * In-page edge states for /vote?share_code=…: already answered, closed, unavailable, or just reported.
  * Kept as a sub-panel of the vote screen (same chrome + Ask your own CTA).
  */
 export function VoteEdgeCase({
@@ -200,10 +205,6 @@ export function VoteEdgeCase({
         <div
           style={{
             flex: 1,
-            background: ui.card,
-            borderRadius: 28,
-            boxShadow: '0 10px 30px rgba(27, 20, 24, 0.06)',
-            padding: '48px 28px 28px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -211,34 +212,45 @@ export function VoteEdgeCase({
             boxSizing: 'border-box',
           }}
         >
-          <EdgeIcon kind={kind} />
-          <h1
+          {/* Takes the free height, so the message sits in the middle and the button at the bottom. */}
+          <div
             style={{
-              margin: '28px 0 12px',
-              fontFamily: ui.heading,
-              fontSize: 26,
-              fontWeight: 800,
-              letterSpacing: -0.5,
-              lineHeight: 1.2,
-              color: ui.ink,
-              maxWidth: 280,
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingBottom: 48,
             }}
           >
-            {copy.title}
-          </h1>
-          <p
-            style={{
-              margin: 0,
-              fontSize: 15,
-              lineHeight: 1.45,
-              color: ui.muted,
-              maxWidth: 280,
-              fontWeight: 500,
-            }}
-          >
-            {copy.body}
-          </p>
-          <div style={{ flex: 1, minHeight: 48 }} />
+            <EdgeIcon kind={kind} />
+            <h1
+              style={{
+                margin: '28px 0 12px',
+                fontFamily: ui.heading,
+                fontSize: 26,
+                fontWeight: 800,
+                letterSpacing: -0.5,
+                lineHeight: 1.2,
+                color: ui.ink,
+                maxWidth: 280,
+              }}
+            >
+              {copy.title}
+            </h1>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 15,
+                lineHeight: 1.45,
+                color: ui.muted,
+                maxWidth: 280,
+                fontWeight: 500,
+              }}
+            >
+              {copy.body}
+            </p>
+          </div>
           {ask}
         </div>
       </div>

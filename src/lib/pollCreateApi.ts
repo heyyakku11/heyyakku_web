@@ -16,6 +16,8 @@ export interface CreatedPoll {
   shareCode: string;
   question: string;
   optionTexts: string[];
+  /** In the same order as the options the user typed. */
+  optionIds: string[];
   backgroundColor: string;
   minVotes: number;
 }
@@ -55,6 +57,32 @@ async function authFetch(path: string, init: RequestInit): Promise<Response> {
   // The 15-minute session is over. There is no refresh: the visitor signs in again from the start.
   if (res.status === 401) clearTokens();
   return res;
+}
+
+/** Changes the owner's guess. Only possible before the poll is shared (409 after). */
+export async function setPollAnswer(
+  pollId: string,
+  pollOptionId: string,
+): Promise<{ ok: true } | { ok: false; kind: 'auth-required' | 'error'; message: string }> {
+  try {
+    const res = await authFetch(`/api/v1/polls/${encodeURIComponent(pollId)}/my-answer`, {
+      method: 'PATCH',
+      body: JSON.stringify({ pollOptionId }),
+    });
+    if (res.ok) return { ok: true };
+    if (res.status === 401) return { ok: false, kind: 'auth-required', message: 'Please sign in again.' };
+    return { ok: false, kind: 'error', message: message(await readEnvelope(res), "Couldn't save your answer. Please try again.") };
+  } catch (err) {
+    if (err instanceof Error && err.message === 'auth-required') {
+      return { ok: false, kind: 'auth-required', message: 'Please sign in first.' };
+    }
+    return { ok: false, kind: 'error', message: "Couldn't reach Yakku. Check your connection and try again." };
+  }
+}
+
+/** Removes an unshared poll that was replaced after its text changed. A failure only leaves a draft behind. */
+export function deletePoll(pollId: string): void {
+  void authFetch(`/api/v1/polls/${encodeURIComponent(pollId)}`, { method: 'DELETE' }).catch(() => undefined);
 }
 
 /**
@@ -136,6 +164,7 @@ export async function createTextPoll(input: {
         shareCode,
         question: str(d.question) || question,
         optionTexts: optionTexts.length ? optionTexts : options,
+        optionIds: sorted.map((o) => str(o.id)),
         backgroundColor: DEFAULT_CARD_THEME.backgroundColor,
         minVotes: Number(d.minVotes) > 0 ? Number(d.minVotes) : 3,
       },

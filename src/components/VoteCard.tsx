@@ -1,7 +1,7 @@
+import { TruthSticker } from './TruthSticker.tsx';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { resultsLocked, type SharedContentDto } from '../lib/pollApi.ts';
-import { CHECK_STICKER } from '../lib/checkTheme.ts';
 
 const ui = {
   accent: '#D02E62',
@@ -135,27 +135,7 @@ function TitleRow({ content }: { content: SharedContentDto }) {
       ) : (
         <span style={{ flex: 1, minWidth: 0 }} />
       )}
-      <span
-        aria-hidden="true"
-        style={{
-          flexShrink: 0,
-          transform: 'rotate(8deg)',
-          marginTop: 4,
-          background: '#fff',
-          border: `1.5px solid ${ui.accent}`,
-          borderRadius: 10,
-          padding: '8px 12px',
-          fontFamily: ui.script,
-          color: ui.accent,
-          fontSize: 15,
-          lineHeight: 1.15,
-          textAlign: 'center',
-          maxWidth: 118,
-          boxShadow: '0 2px 8px rgba(27, 20, 24, 0.06)',
-        }}
-      >
-        {CHECK_STICKER}
-      </span>
+      <TruthSticker size={21} color={ui.accent} style={{ marginTop: 4 }} />
     </div>
   );
 }
@@ -345,7 +325,7 @@ export function VotePickStep({
                 cursor: canContinue ? 'pointer' : 'not-allowed',
               }}
             >
-              Vote
+              Next
             </button>
           </div>
           <span style={{ alignSelf: 'flex-end', fontSize: 12, color: ui.muted }}>
@@ -391,7 +371,7 @@ export function VotePickStep({
               cursor: 'pointer',
             }}
           >
-            Vote
+            Next
           </button>
         )}
         <AnonymousLine pinned={false} />
@@ -410,6 +390,7 @@ export function VoteReasonStep({
   onReason,
   onSend,
   onSkip,
+  onBack,
 }: {
   content: SharedContentDto;
   picked: string;
@@ -419,6 +400,7 @@ export function VoteReasonStep({
   onReason: (value: string) => void;
   onSend: () => void;
   onSkip: () => void;
+  onBack: () => void;
 }) {
   const heading = cardHeading(content).toUpperCase();
   const pickChipPrefix = heading ? `${heading} · ` : '';
@@ -443,11 +425,20 @@ export function VoteReasonStep({
           maxWidth: 440,
           minHeight: '100dvh',
           boxSizing: 'border-box',
-          padding: '28px 22px 28px',
+          padding: '12px 22px 28px',
           display: 'flex',
           flexDirection: 'column',
         }}
       >
+        <button
+          type="button"
+          aria-label="Back"
+          onClick={onBack}
+          disabled={submitting}
+          style={{ alignSelf: 'flex-start', width: 44, height: 44, marginBottom: 4, background: 'none', border: 'none', padding: 0, textAlign: 'left', fontSize: 30, lineHeight: 1, color: ui.ink, cursor: submitting ? 'default' : 'pointer' }}
+        >
+          ‹
+        </button>
         <span
           style={{
             alignSelf: 'flex-start',
@@ -481,7 +472,7 @@ export function VoteReasonStep({
           Want to tell them why?
         </h1>
         <p style={{ margin: 0, fontSize: 15, color: ui.muted, lineHeight: 1.4 }}>
-          Optional. Still anonymous. Reasons are what they&apos;ll read first.
+          They&apos;ll never know it&apos;s you.
         </p>
 
         <textarea
@@ -507,7 +498,7 @@ export function VoteReasonStep({
             border: `1.5px solid ${reasonMissing ? ui.error : 'rgba(27, 20, 24, 0.14)'}`,
             background: ui.chip,
             fontFamily: ui.body,
-            fontSize: 16,
+            fontSize: 15,
             fontWeight: 500,
             color: ui.text,
             outline: 'none',

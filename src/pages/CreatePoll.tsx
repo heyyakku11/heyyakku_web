@@ -1,7 +1,10 @@
 ﻿import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { TruthSticker } from '../components/TruthSticker.tsx';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   createTextPoll,
+  deletePoll,
+  setPollAnswer,
   MAX_OPTIONS,
   MIN_OPTIONS,
   OPTION_MAX,
@@ -234,18 +237,37 @@ function LinkIcon({ size = 13 }: { size?: number }) {
   );
 }
 
+/** Identifies the card text, to tell whether a made poll still matches what is typed. */
+function cardKey(question: string, options: string[]): string {
+  return JSON.stringify([question.trim(), ...options.map((o) => o.trim()).filter(Boolean)]);
+}
+
 /** Auth-gated create-your-own poll: edit → guess → share. */
 export function CreatePoll() {
   const navigate = useNavigate();
   const [authReady, setAuthReady] = useState(false);
   const [authed, setAuthed] = useState(false);
-  const [phase, setPhase] = useState<Phase>('edit');
+  const location = useLocation();
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState<string[]>(() => Array.from({ length: MIN_OPTIONS }, () => ''));
   const [selected, setSelected] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [poll, setPoll] = useState<CreatedPoll | null>(null);
+  // The poll made so far, the text it was made from, and the guess saved on it.
+  const [created, setCreated] = useState<{ poll: CreatedPoll; key: string; answer: number } | null>(null);
+  const [shared, setShared] = useState(false);
+  const poll = created?.poll ?? null;
+  // Each step is its own history entry, so Back goes one step back. Once shared the card is
+  // live and can't be edited, whatever history says.
+  const step = (location.state as { step?: Phase } | null)?.step;
+  const phase: Phase = shared
+    ? 'done'
+    : step === 'share' && created
+      ? 'share'
+      : step && step !== 'edit' && question.trim()
+        ? 'guess'
+        : 'edit';
+  const goStep = (next: Phase) => navigate(createPath, { state: { step: next } });
   const [stickerAngle, setStickerAngle] = useState(STICKER_BASE_TILT);
   const [focusedOption, setFocusedOption] = useState<number | null>(null);
   const [showErrors, setShowErrors] = useState(false);
@@ -391,24 +413,39 @@ export function CreatePoll() {
       return;
     }
     setShowErrors(false);
-    setOptions(options.map((o) => capitalizeOption(o)).filter((o) => o.trim()));
-    setSelected(null);
-    setPhase('guess');
+    const next = options.map((o) => capitalizeOption(o)).filter((o) => o.trim());
+    setOptions(next);
+    // An earlier guess only still counts if the card text is unchanged.
+    setSelected(created && created.key === cardKey(question, next) ? created.answer : null);
+    goStep('guess');
   };
 
   const askNow = async () => {
     if (selected == null || sending) return;
     setSending(true);
     setError(null);
-    const result = await createTextPoll({
-      question: question.trim(),
-      options: options.map((o) => o.trim()).filter(Boolean),
-      selectedOptionIndex: selected,
-    });
+    const key = cardKey(question, options);
+    let result;
+    if (created && created.key === key) {
+      // Same card: only the guess can differ.
+      const saved =
+        created.answer === selected
+          ? ({ ok: true } as const)
+          : await setPollAnswer(created.poll.id, created.poll.optionIds[selected]);
+      result = saved.ok ? ({ ok: true, poll: created.poll } as const) : saved;
+    } else {
+      result = await createTextPoll({
+        question: question.trim(),
+        options: options.map((o) => o.trim()).filter(Boolean),
+        selectedOptionIndex: selected,
+      });
+      // The text changed: the new poll replaces the one made earlier.
+      if (result.ok && created) deletePoll(created.poll.id);
+    }
     setSending(false);
     if (result.ok) {
-      setPoll(result.poll);
-      setPhase('share');
+      setCreated({ poll: result.poll, key, answer: selected });
+      goStep('share');
       return;
     }
     if (result.kind === 'auth-required') {
@@ -451,7 +488,8 @@ export function CreatePoll() {
         preview={<PreviewCard poll={poll} />}
         url={url}
         question={poll.question}
-        onContinue={() => setPhase('done')}
+        onBack={() => navigate(-1)}
+        onContinue={() => setShared(true)}
       />
     );
   }
@@ -486,7 +524,7 @@ export function CreatePoll() {
           <button
             type="button"
             aria-label="Close"
-            onClick={() => setPhase('edit')}
+            onClick={() => navigate(-1)}
             style={{
               alignSelf: 'flex-start',
               width: 40,
@@ -666,7 +704,7 @@ export function CreatePoll() {
           <button
             type="button"
             aria-label="Close"
-            onClick={() => navigate('/live-check')}
+            onClick={() => navigate('/live-check', { replace: true })}
             style={{
               width: 40,
               height: 40,
@@ -1078,24 +1116,7 @@ function PreviewCard({ poll }: { poll: CreatedPoll }) {
         >
           Yakku<span style={{ color: ui.accent }}>.</span>
         </span>
-        <span
-          style={{
-            transform: 'rotate(6deg)',
-            background: '#fff',
-            border: `1.5px solid ${ui.ink}`,
-            borderRadius: 8,
-            padding: '4px 8px',
-            fontFamily: "'Caveat', cursive",
-            fontWeight: 700,
-            color: theme.labelColor,
-            fontSize: 13,
-            lineHeight: 1.15,
-            textAlign: 'center',
-            whiteSpace: 'pre-line',
-          }}
-        >
-          {'No filters.\nJust truth.'}
-        </span>
+        <TruthSticker size={19} color={theme.labelColor} />
       </div>
 
       <p
