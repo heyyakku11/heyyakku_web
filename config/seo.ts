@@ -57,6 +57,12 @@ export const PUBLIC_PAGES: readonly SeoPage[] = [
     description: `The terms from ${LEGAL_NAME} that apply when you use the Yakku app and website.`,
     lastModified: isoDate(TERMS_OF_SERVICE_LAST_UPDATED),
   },
+  {
+    path: '/account/delete',
+    file: 'account-delete.html',
+    title: 'Delete your account — Yakku',
+    description: 'Delete your Yakku account and its data: what is removed, what may be kept, and how to request it.',
+  },
 ];
 
 /** Served for every other route: shared cards, sign-in, create flows and unknown paths. */

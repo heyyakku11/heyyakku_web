@@ -17,6 +17,7 @@ import { CreatedCheck } from './pages/CreatedCheck.tsx';
 import { PrivacyPolicy } from './pages/PrivacyPolicy.tsx';
 import { TermsOfService } from './pages/TermsOfService.tsx';
 import { NotFound } from './pages/NotFound.tsx';
+import { AccountDeletion } from './pages/AccountDeletion.tsx';
 import { votePath, voteResultPath } from './lib/voteLinks.ts';
 import { applyDesignTokensToCss } from './design-tokens.js';
 
@@ -55,6 +56,7 @@ export function App() {
         <Route path="/created/:shareCode" element={<CreatedCheck />} />
         <Route path="/policy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
+        <Route path="/account/delete" element={<AccountDeletion />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

@@ -63,7 +63,7 @@ test('robots.txt and sitemap', () => {
   const xml = sitemapXml(SITE);
   assert.deepEqual(
     [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]),
-    [`${SITE}/`, `${SITE}/policy`, `${SITE}/terms`],
+    [`${SITE}/`, `${SITE}/policy`, `${SITE}/terms`, `${SITE}/account/delete`],
   );
   assert.ok(xml.includes('<lastmod>2026-11-12</lastmod>'));
 });

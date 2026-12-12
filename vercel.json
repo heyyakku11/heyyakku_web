@@ -24,6 +24,7 @@
     { "source": "/poll/:id", "destination": "/api/poll?id=:id" },
     { "source": "/policy", "destination": "/policy.html" },
     { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/account/delete", "destination": "/account-delete.html" },
     { "source": "/((?!api/|[.]well-known/|robots[.]txt$|sitemap[.]xml$).*)", "destination": "/app.html" }
   ]
 }

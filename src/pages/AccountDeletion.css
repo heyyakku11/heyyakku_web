@@ -1,0 +1,180 @@
+/* /account/delete. Colours follow the check flow (components/checkUi.tsx). */
+
+.del-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff9f6;
+  color: #21191d;
+}
+
+.del-main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 96px 20px 56px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.del-main h1,
+.del-main h2 {
+  font-family: 'Outfit', 'Inter', sans-serif;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.del-main h1 {
+  font-size: clamp(28px, 6vw, 38px);
+  margin-bottom: 14px;
+}
+
+.del-main h1:focus {
+  outline: none;
+}
+
+.del-main h2 {
+  font-size: 19px;
+  margin: 28px 0 10px;
+}
+
+.del-main p {
+  margin-bottom: 14px;
+}
+
+.del-main ul {
+  margin-bottom: 14px;
+  padding-left: 1.3em;
+}
+
+.del-main li {
+  list-style: disc;
+  margin-bottom: 6px;
+}
+
+.del-main a {
+  color: #b32653;
+  text-decoration: underline;
+}
+
+.del-muted {
+  color: rgba(33, 25, 29, 0.65);
+  font-size: 14px;
+}
+
+.del-warning {
+  background: #ffdde5;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-weight: 600;
+}
+
+.del-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.del-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 14px;
+  margin-bottom: 14px;
+  background: #fff;
+  border: 1.5px solid #d9d4d6;
+  border-radius: 16px;
+}
+
+.del-field:focus-within {
+  border-color: #d02e62;
+  box-shadow: 0 0 0 3px rgba(208, 46, 98, 0.18);
+}
+
+.del-field input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+
+.del-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.del-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  flex-shrink: 0;
+  accent-color: #d02e62;
+}
+
+.del-error {
+  color: #b42318;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.del-button {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 10px;
+  padding: 12px 20px;
+  border-radius: 26px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  background: #d02e62;
+  color: #fff;
+  text-align: center;
+}
+
+/* Beats `.del-main a`, for links styled as buttons. */
+.del-main a.del-button {
+  color: #fff;
+  text-decoration: none;
+}
+
+.del-button.is-danger {
+  background: #b42318;
+}
+
+.del-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.del-link {
+  display: block;
+  margin: 12px auto 0;
+  padding: 4px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #b32653;
+  cursor: pointer;
+}
+
+.del-link:disabled {
+  color: rgba(33, 25, 29, 0.5);
+  cursor: default;
+}
+
+.del-button:focus-visible,
+.del-link:focus-visible,
+.del-main a:focus-visible {
+  outline: 3px solid #21191d;
+  outline-offset: 2px;
+}
