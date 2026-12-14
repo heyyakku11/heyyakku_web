@@ -57,7 +57,7 @@ export function PollCard({
       try {
         await navigator.share({
           title: question,
-          text: `Vote on Yakku: ${question}`,
+          text: `Answer on Yakku: ${question}`,
           url: shareUrl,
         });
         return;
@@ -267,7 +267,7 @@ export function PollCard({
           {hasVoted && (
             <>
               {' · '}
-              <span className="font-medium">{calculatedTotal.toLocaleString()} votes</span>
+              <span className="font-medium">{calculatedTotal.toLocaleString()} {calculatedTotal === 1 ? 'answer' : 'answers'}</span>
             </>
           )}
         </span>
@@ -347,7 +347,7 @@ export function PollCard({
               Submitting…
             </>
           ) : (
-            'Vote'
+            'Answer'
           )}
         </button>
       )}

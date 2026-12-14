@@ -189,7 +189,7 @@ export function AccountDeletion() {
             <ul>
               <li>Your account information, phone number sign-in and anonymous name</li>
               <li>Your cards and questions, your guesses and your Yakku Profile</li>
-              <li>Votes, answers and reasons you gave on other people’s cards</li>
+              <li>Answers and reasons you gave on other people’s cards</li>
               <li>Your queued Community questions and notifications</li>
               <li>
                 Your link to ask back chats. The other person may still see the chat, with you shown as “Deleted user”.

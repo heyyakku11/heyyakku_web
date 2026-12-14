@@ -37,6 +37,20 @@ function hex(value: unknown, fallback: string): string {
   return HEX.test(withHash) ? withHash : fallback;
 }
 
+/**
+ * True when a card background (flat color or gradient) is close to the raspberry accent, so
+ * accent-colored borders and text would vanish into it and need a light shade instead.
+ */
+export function blendsWithAccent(background: string): boolean {
+  const accent = [1, 3, 5].map((i) => parseInt(DEFAULT_ACCENT.slice(i, i + 2), 16));
+  return (background.match(/#[0-9a-fA-F]{3,8}/g) ?? []).some((color) => {
+    let h = color.slice(1);
+    if (h.length === 3) h = [...h].map((ch) => ch + ch).join('');
+    const distance = Math.hypot(...accent.map((v, i) => parseInt(h.slice(i * 2, i * 2 + 2), 16) - v));
+    return distance < 70;
+  });
+}
+
 function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }

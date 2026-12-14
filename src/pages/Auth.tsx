@@ -269,21 +269,18 @@ export function Auth() {
         )}
 
         <div style={{ marginTop: 16, textAlign: 'center', fontSize: 14, color: ui.muted, fontWeight: 600 }}>
-          {secondsLeft > 0 ? (
+          {busy ? (
+            <span role="status">Checking…</span>
+          ) : secondsLeft > 0 ? (
             <span>
               Resend in {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
             </span>
           ) : (
-            <button type="button" onClick={() => void resend()} disabled={busy} style={{ background: 'none', border: 'none', color: ui.accent, fontWeight: 700, cursor: 'pointer', fontSize: 14 }}>
+            <button type="button" onClick={() => void resend()} style={{ background: 'none', border: 'none', color: ui.accent, fontWeight: 700, cursor: 'pointer', fontSize: 14 }}>
               Resend code
             </button>
           )}
         </div>
-
-        <div style={{ flex: 1 }} />
-        <button type="button" disabled={busy || otp.length !== 6} onClick={() => void verify(otp)} style={primaryBtn(busy || otp.length !== 6)}>
-          {busy ? 'Checking…' : 'Continue'}
-        </button>
       </Shell>
     );
   }
@@ -303,7 +300,7 @@ export function Auth() {
         You&rsquo;re one step away
       </h1>
       <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.4, color: ui.muted }}>
-        Sign up to send your card. Takes 10 seconds.
+        Find out if you're with the crowd
       </p>
 
       <div style={{ background: ui.mint, borderRadius: 18, padding: '14px 16px', display: 'flex', gap: 14, alignItems: 'flex-start' }}>

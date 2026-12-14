@@ -15,7 +15,7 @@ import {
   type WeeklyCheck,
 } from '../lib/checkApi.ts';
 import { CardLiveScreen, CardShareScreen } from '../components/CardShareScreen.tsx';
-import { resolveCheckTheme } from '../lib/checkTheme.ts';
+import { blendsWithAccent, resolveCheckTheme } from '../lib/checkTheme.ts';
 import { mixColor } from '../lib/colorMix.ts';
 import { authPathFor, ensureAuthSession } from '../lib/sessionAuth.ts';
 import { voteAbsoluteUrl } from '../lib/voteLinks.ts';
@@ -499,6 +499,8 @@ export function CheckCreate() {
   const { check } = load;
   const theme = check.theme ?? resolveCheckTheme(undefined, check);
   const bg = theme.background || ui.page;
+  // A raspberry card would swallow the raspberry borders and buttons.
+  const onAccent = blendsWithAccent(bg);
 
   const askNow = async () => {
     if (!selected || sending) return;
@@ -669,8 +671,8 @@ export function CheckCreate() {
               gap: 12,
               padding: '12px 14px 12px 12px',
               borderRadius: 14,
-              border: `1.5px dashed rgba(208, 46, 98, 0.7)`,
-              background: 'rgba(208, 46, 98, 0.07)',
+              border: `1.5px dashed ${onAccent ? 'rgba(255, 255, 255, 0.7)' : 'rgba(208, 46, 98, 0.7)'}`,
+              background: onAccent ? 'rgba(255, 255, 255, 0.14)' : 'rgba(208, 46, 98, 0.07)',
               boxSizing: 'border-box',
             }}
           >
@@ -691,8 +693,8 @@ export function CheckCreate() {
             >
               D
             </span>
-            <span style={{ flex: 1, color: ui.accent, fontSize: 15, fontWeight: 700 }}>They add their own</span>
-            <LockIcon />
+            <span style={{ flex: 1, color: onAccent ? '#fff' : ui.accent, fontSize: 15, fontWeight: 700 }}>They add their own</span>
+            <LockIcon color={onAccent ? '#fff' : ui.accent} />
           </div>
         </div>
 
@@ -724,8 +726,12 @@ export function CheckCreate() {
             height: 58,
             border: 'none',
             borderRadius: 999,
-            background: askEnabled ? ui.accent : 'rgba(208, 46, 98, 0.18)',
-            color: askEnabled ? '#fff' : 'rgba(208, 46, 98, 0.45)',
+            background: onAccent
+              ? askEnabled ? '#fff' : 'rgba(255, 255, 255, 0.25)'
+              : askEnabled ? ui.accent : 'rgba(208, 46, 98, 0.18)',
+            color: onAccent
+              ? askEnabled ? ui.accent : 'rgba(255, 255, 255, 0.75)'
+              : askEnabled ? '#fff' : 'rgba(208, 46, 98, 0.45)',
             fontFamily: ui.body,
             fontSize: 17,
             fontWeight: 800,

@@ -2,6 +2,7 @@ import { TruthSticker } from './TruthSticker.tsx';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { resultsLocked, type SharedContentDto } from '../lib/pollApi.ts';
+import { blendsWithAccent } from '../lib/checkTheme.ts';
 
 const ui = {
   accent: '#D02E62',
@@ -162,27 +163,39 @@ function Question({ text }: { text: string }) {
 function AnonymousLine({
   text = "Anonymous. They'll never know it was you.",
   pinned = true,
+  onAccent = false,
 }: {
   text?: string;
   /** When true, the line drops to the bottom of a flex column. */
   pinned?: boolean;
+  /** The card background is raspberry, so the link cannot be. */
+  onAccent?: boolean;
 }) {
   return (
-    <p
+    <div
       style={{
         margin: pinned ? 'auto 0 0' : 0,
         paddingTop: 16,
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        fontSize: 13,
+        flexDirection: 'column',
+        gap: 8,
+        textAlign: 'center',
         color: ui.muted,
       }}
     >
-      <EyeOffIcon />
-      <span>{text}</span>
-    </p>
+      <p style={{ margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 13 }}>
+        <EyeOffIcon />
+        <span>{text}</span>
+      </p>
+      <p style={{ margin: 0, fontSize: 12, lineHeight: 1.4 }}>
+        By answering you agree to the{' '}
+        {/* New tab, so a half-finished answer is not lost. */}
+        <Link to="/terms" target="_blank" style={{ color: onAccent ? '#fff' : ui.accent, fontWeight: 600, textDecoration: 'underline' }}>
+          Terms
+        </Link>
+        . 18+ only.
+      </p>
+    </div>
   );
 }
 
@@ -210,11 +223,11 @@ export interface VotePickState {
 export interface VotePickHandlers {
   onSelect: (id: string) => void;
   onCustomAnswer: (value: string) => void;
-  /** Advances to the optional reason step — does not submit yet. */
+  /** Confirms a written answer. Preset options advance as soon as they are selected. */
   onContinue: () => void;
 }
 
-/** Step 1: pick a preset option or write a custom answer (required before continuing). */
+/** Step 1: tapping a preset option moves on; a written answer is confirmed with Next. */
 export function VotePickStep({
   content,
   form,
@@ -235,6 +248,7 @@ export function VotePickStep({
     if (customSelected) customInput.current?.focus();
   }, [customSelected]);
   const media = content.poll?.media ?? null;
+  const onAccent = blendsWithAccent(cardBackground(content.check?.backgroundColor));
 
   return (
     <section
@@ -296,7 +310,7 @@ export function VotePickStep({
                 boxSizing: 'border-box',
                 padding: '0 16px',
                 borderRadius: 14,
-                border: `1.6px solid ${ui.accent}`,
+                border: `1.6px solid ${onAccent ? '#fff' : ui.accent}`,
                 background: ui.chip,
                 fontFamily: ui.body,
                 fontSize: 15,
@@ -316,8 +330,8 @@ export function VotePickStep({
                 padding: '0 20px',
                 border: 'none',
                 borderRadius: 14,
-                background: ui.accent,
-                color: '#fff',
+                background: onAccent ? '#fff' : ui.accent,
+                color: onAccent ? ui.accent : '#fff',
                 fontFamily: ui.body,
                 fontSize: 16,
                 fontWeight: 700,
@@ -339,43 +353,20 @@ export function VotePickStep({
             onClick={() => handlers.onSelect(CUSTOM_ID)}
             style={{
               ...rowBase,
-              background: ui.accentSoft,
-              border: `1.5px dotted ${ui.accent}`,
-              color: ui.accent,
+              background: onAccent ? 'rgba(255, 255, 255, 0.14)' : ui.accentSoft,
+              border: `1.5px dotted ${onAccent ? 'rgba(255, 255, 255, 0.7)' : ui.accent}`,
+              color: onAccent ? '#fff' : ui.accent,
               cursor: 'pointer',
             }}
           >
-            <Badge soft>{letter(content.options.length)}</Badge>
+            <Badge soft={!onAccent}>{letter(content.options.length)}</Badge>
             <span style={{ flex: 1 }}>Add your own answer</span>
             <PlusIcon />
           </button>
         </div>
       )}
 
-      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {!customSelected && canContinue && (
-          <button
-            type="button"
-            onClick={handlers.onContinue}
-            style={{
-              width: '100%',
-              height: 52,
-              padding: '0 20px',
-              border: 'none',
-              borderRadius: 14,
-              background: ui.accent,
-              color: '#fff',
-              fontFamily: ui.body,
-              fontSize: 16,
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            Next
-          </button>
-        )}
-        <AnonymousLine pinned={false} />
-      </div>
+      <AnonymousLine onAccent={onAccent} />
     </section>
   );
 }
@@ -631,7 +622,7 @@ export function VoteOutcome({
             })}
           </div>
           <p style={{ margin: 0, fontSize: 14, color: ui.muted, lineHeight: 1.4 }}>
-            Results unlock after {needed} votes from others ({Math.min(content.stats.voteProgress, needed)}/{needed} so
+            Results unlock after {needed} answers from others ({Math.min(content.stats.voteProgress, needed)}/{needed} so
             far).
           </p>
         </>
@@ -672,20 +663,13 @@ export function VoteOutcome({
           )}
           {content.stats.totalVotes !== null && (
             <p style={{ margin: 0, fontSize: 12, color: ui.muted }}>
-              {content.stats.totalVotes === 1 ? '1 vote' : `${content.stats.totalVotes} votes`}
+              {content.stats.totalVotes === 1 ? '1 answer' : `${content.stats.totalVotes} answers`}
             </p>
           )}
         </div>
       )}
 
-      <AnonymousLine text={myVote ? 'Your vote stays anonymous' : "Anonymous. They'll never know it was you."} />
-      <p style={{ margin: 0, fontSize: 12, color: ui.softMuted, textAlign: 'center', lineHeight: 1.4 }}>
-        By answering you agree to the{' '}
-        <Link to="/terms" style={{ color: ui.accent, fontWeight: 600, textDecoration: 'none' }}>
-          Terms
-        </Link>
-        . 18+ only.
-      </p>
+      <AnonymousLine text={myVote ? 'Your answer stays anonymous' : "Anonymous. They'll never know it was you."} />
     </section>
   );
 }

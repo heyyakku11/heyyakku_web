@@ -9,7 +9,7 @@ export const TERMS_OF_SERVICE_MD = `
 
 These Terms of Service (“**Terms**”) are an agreement between you and **Yakku Technologies Private Limited** (CIN: U63120DC2026PTC476011), registered office A-1/128, 2nd Floor, Sector-11, Rohini, Delhi – 110085 (“**Yakku**”, “**we**”, “**us**” or “**our**”). They govern your use of the Yakku mobile application, the website at https://heyyakku-web.vercel.app and related services (the “**Service**”).
 
-By creating an account, or by voting or answering on Yakku without registering, you agree to these Terms and to our Privacy Policy. If you do not agree, do not use the Service.
+By creating an account, or by answering on Yakku without registering, you agree to these Terms and to our Privacy Policy. If you do not agree, do not use the Service.
 
 These Terms are an electronic record under the Information Technology Act, 2000 and the rules made under it, and are published in accordance with the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021.
 
@@ -35,21 +35,21 @@ We may ask you to confirm your age and may close accounts that do not meet these
 Yakku lets you:
 
 - Pick or write a question, make a private guess about how your friends will answer, and share the card through links or on platforms such as Instagram, WhatsApp, Facebook and Snapchat.
-- Vote on cards, add your own answer and explain your choice.
-- **Ask back:** send an anonymous follow-up to a friend who explained their vote, if they allow it (Section 7).
+- Answer cards, add your own answer and explain your choice.
+- **Ask back:** send an anonymous follow-up to a friend who explained their answer, if they allow it (Section 7).
 - Answer ready-made questions (“**Checks**”) and the weekly question.
 - Build a **Yakku Profile** from the “Who you are” card that friends answer about you.
 - Buy optional **passes** and top-ups that unlock more of your results and ask backs (Section 8).
 - Sign up for **Community** early access and queue questions before it opens (Section 9).
 
-People who receive a shared link can vote on our website without registering. To see their score, ask their own question or receive ask backs, they sign up with their phone number.
+People who receive a shared link can answer on our website without registering. To see their score, ask their own question or receive ask backs, they sign up with their phone number.
 
-Creating cards, voting and seeing your main result are free. Some features are paid, as described in Section 8. We may add, change or remove features at any time.
+Creating cards, answering and seeing your main result are free. Some features are paid, as described in Section 8. We may add, change or remove features at any time.
 
 ## 5. Anonymity
 
 - Other users see your anonymous Yakku identity, not your phone number.
-- Card creators do not see who voted for which answer, and profile owners do not see who answered about them.
+- Card creators do not see who chose which answer, and profile owners do not see who answered about them.
 - **Anonymity is not absolute.** Yakku can link anonymous activity to your account, and we will disclose your identity to law enforcement, courts or government agencies where the law requires it, or where needed to protect someone from serious harm.
 - Anonymity is not a shield for abuse. Anything you post anonymously is still subject to these Terms.
 
@@ -62,7 +62,7 @@ Creating cards, voting and seeing your main result are free. Some features are p
 
 ## 7. Ask back
 
-- When a friend votes on your card and explains why, you can send them an anonymous follow-up question (“**ask back**”). This works only if that friend has turned on “Let people I answer ask me back”. You can turn this off at any time in Settings, or by replying STOP to an ask back SMS.
+- When a friend answers your card and explains why, you can send them an anonymous follow-up question (“**ask back**”). This works only if that friend has turned on “Let people I answer ask me back”. You can turn this off at any time in Settings, or by replying STOP to an ask back SMS.
 - Both of you stay anonymous to each other. Ask back is for understanding someone’s reason. Do not use it to work out who someone is, to pressure them into revealing themselves, or to insult, threaten or harass them.
 - Each chat is open for a limited time and has a message limit that depends on your plan. We do not promise that anyone will reply.
 - You can report or block the other person from the chat. We may review reported chats and act under Section 12.
@@ -73,7 +73,7 @@ Creating cards, voting and seeing your main result are free. Some features are p
 - **One-time payments.** Passes and top-ups are one-time purchases. They do not renew automatically, and nothing is charged again without your action.
 - **How you pay.** Payments are made by UPI and processed by Razorpay or, where applicable, Google Play billing. Their terms also apply to your payment. Any applicable taxes are shown before you pay.
 - **When it starts and ends.** A pass starts as soon as your payment is confirmed and lasts for the cards or period stated. Unused cards, days or messages expire at the end and are not carried over or refunded.
-- **What a pass does not do.** A pass unlocks what friends have already chosen to share. It does not guarantee any number of votes, reasons or replies, and it never reveals who anyone is.
+- **What a pass does not do.** A pass unlocks what friends have already chosen to share. It does not guarantee any number of answers, reasons or replies, and it never reveals who anyone is.
 - **Failed or pending payments.** UPI payments can take a few minutes to confirm. If money left your account but nothing was unlocked, write to contact@heyyakku.com with your transaction ID. If the payment is not confirmed, the amount is returned to you through your payment method.
 - **Refunds.** Purchases are final once the unlocked content has been made available, except where you were charged twice, charged without the purchase being delivered, or a refund is required by law. In those cases, write to contact@heyyakku.com within 7 days of the payment and we will refund the amount to your original payment method. Purchases made through Google Play are also covered by Google Play’s refund policy. No refund is given when you delete your account or when your account is suspended or terminated for breaking these Terms.
 - **Prices can change.** We may change prices or what a pass includes for future purchases. This never affects a pass you have already bought.
@@ -88,7 +88,7 @@ Creating cards, voting and seeing your main result are free. Some features are p
 
 ## 10. Your content
 
-“**Your content**” means the questions, answer options, guesses, votes, answers, reasons, profile answers, ask back messages and queued Community questions you submit.
+“**Your content**” means the questions, answer options, guesses, answers, reasons, profile answers, ask back messages and queued Community questions you submit.
 
 - **You own your content.** You are responsible for it.
 - You give Yakku a non-exclusive, royalty-free, worldwide licence to host, store, display, reproduce and distribute your content, only to operate, provide and improve the Service, including showing it through share links you or others create.
@@ -117,8 +117,8 @@ You must also not:
 
 - Use Yakku if you are under 18.
 - Create fake or multiple accounts, or use bots or scripts.
-- Manipulate votes or results, or encourage others to do so.
-- Try to find out who voted or answered anonymously, including through ask back, or reveal anyone’s anonymous activity.
+- Manipulate answers or results, or encourage others to do so.
+- Try to find out who answered anonymously, including through ask back, or reveal anyone’s anonymous activity.
 - Scrape, copy, reverse engineer or interfere with the Service or its security.
 - Use the Service for advertising or commercial solicitation without our written permission.
 

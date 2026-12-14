@@ -289,16 +289,16 @@ export function PersonalityVote() {
         setEdge('already-answered');
         break;
       case 'invalid':
-        setError(result.message ?? 'Your vote could not be accepted. Please check your picks and try again.');
+        setError(result.message ?? 'Your answer could not be accepted. Please check your picks and try again.');
         break;
       case 'rate-limited':
         setError('Too many attempts. Please wait a moment and try again.');
         break;
       case 'auth-required':
-        setError('Your vote could not be accepted right now. Please try again in a moment.');
+        setError('Your answer could not be accepted right now. Please try again in a moment.');
         break;
       default:
-        setError('Your vote could not be submitted. Please try again.');
+        setError('Your answer could not be submitted. Please try again.');
     }
   };
 

@@ -10,27 +10,27 @@ interface FaqItem {
 const FAQS: FaqItem[] = [
   {
     id: 'anonymous-voting',
-    question: 'How does anonymous voting work, and is my identity private?',
+    question: 'How does anonymous answering work, and is my identity private?',
     answer:
-      'When you vote, your name, email, or device is not attached to your answer. Only the running total updates in real time, so your honest choice stays private and untraceable.',
+      'When you answer, your name, email, or device is not attached to your answer. Only the running total updates in real time, so your honest choice stays private and untraceable.',
   },
   {
     id: 'app-download',
-    question: 'Do I need to download the app or create an account to vote?',
+    question: 'Do I need to download the app or create an account to answer?',
     answer:
-      'No app or account is required to vote. Anyone with your link can take part in a browser on phone or desktop, so friends can respond in seconds with no extra steps.',
+      'No app or account is required to answer. Anyone with your link can take part in a browser on phone or desktop, so friends can respond in seconds with no extra steps.',
   },
   {
     id: 'share-platforms',
     question: 'Where can I share my poll, and who can see the results?',
     answer:
-      'You can share your poll link on WhatsApp, Instagram, or in a message. You see live results as votes come in, while voters only see the totals—not who chose what.',
+      'You can share your poll link on WhatsApp, Instagram, or in a message. You see live results as answers come in, while people who answer only see the totals—not who chose what.',
   },
   {
     id: 'free-and-ads',
     question: 'Is Yakku free to use, and are there ads or hidden fees?',
     answer:
-      'Yakku is free to use, with no ads and no hidden or subscription fees. You can create polls and collect honest votes at any time without paying anything.',
+      'Yakku is free to use, with no ads and no hidden or subscription fees. You can create polls and collect honest answers at any time without paying anything.',
   },
 ];
 

@@ -297,20 +297,20 @@ export function Vote() {
         setVoted(true);
         break;
       case 'auth-required':
-        setVoteError('Your vote could not be accepted right now. Please try again in a moment.');
+        setVoteError('Your answer could not be accepted right now. Please try again in a moment.');
         break;
       case 'conflict':
         // Same device/number already answered — show the edge panel, not a fresh-send confirmation.
         setEdge('already-answered');
         break;
       case 'invalid':
-        setVoteError(result.message ?? 'Your vote could not be accepted. Please check your answer and try again.');
+        setVoteError(result.message ?? 'Your answer could not be accepted. Please check it and try again.');
         break;
       case 'rate-limited':
         setVoteError('Too many attempts. Please wait a moment and try again.');
         break;
       default:
-        setVoteError('Your vote could not be submitted. Please try again.');
+        setVoteError('Your answer could not be submitted. Please try again.');
     }
   };
 
@@ -361,7 +361,10 @@ export function Vote() {
         handlers={{
           onSelect: (id) => {
             setSelected(id);
-            if (id !== CUSTOM_ID) setCustomAnswer('');
+            if (id === CUSTOM_ID) return;
+            setCustomAnswer('');
+            setVoteError(null);
+            setStep('reason');
           },
           onCustomAnswer: (value) => {
             setCustomAnswer(value);

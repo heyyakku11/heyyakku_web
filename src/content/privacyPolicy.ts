@@ -17,30 +17,30 @@ For the purposes of the Digital Personal Data Protection Act, 2023 (“**DPDP Ac
 
 ## 2. What Yakku does
 
-Yakku lets you ask your friends questions anonymously. You pick or write a question, make a private guess about how your friends will answer, and share the card through a link or on platforms such as Instagram, WhatsApp, Facebook or Snapchat. Friends vote, can add their own answer and, if they wish, explain why. You can then **ask back**: send an anonymous follow-up question to a friend who gave a reason, if that friend has allowed it. Friends’ answers to the “Who you are” card build your **Yakku Profile**. Yakku also offers ready-made questions (“**Checks**”), a weekly question, and optional paid **passes** that unlock more of your results.
+Yakku lets you ask your friends questions anonymously. You pick or write a question, make a private guess about how your friends will answer, and share the card through a link or on platforms such as Instagram, WhatsApp, Facebook or Snapchat. Friends answer, can add their own answer and, if they wish, explain why. You can then **ask back**: send an anonymous follow-up question to a friend who gave a reason, if that friend has allowed it. Friends’ answers to the “Who you are” card build your **Yakku Profile**. Yakku also offers ready-made questions (“**Checks**”), a weekly question, and optional paid **passes** that unlock more of your results.
 
 ## 3. Information we collect
 
 ### 3.1 Account information
 
-You can register in the app, or on our website after you vote on a friend’s card. We collect your **mobile phone number**, your confirmation that you are 18 or older, your choice on whether people you answer can ask you back, and internal account identifiers. We verify your number with a one-time password (OTP) sent by SMS. Yakku gives you a randomly assigned anonymous name and avatar, which you can change; it does not need to be your real name.
+You can register in the app, or on our website after you answer a friend’s card. We collect your **mobile phone number**, your confirmation that you are 18 or older, your choice on whether people you answer can ask you back, and internal account identifiers. We verify your number with a one-time password (OTP) sent by SMS. Yakku gives you a randomly assigned anonymous name and avatar, which you can change; it does not need to be your real name.
 
 ### 3.2 Your anonymous Yakku identity
 
 Every registered user has two identities:
 
 - **Real account identity:** your phone number and account identifiers. This is never shown to other users.
-- **Anonymous Yakku identity:** what other users see when you vote, answer or interact anonymously.
+- **Anonymous Yakku identity:** what other users see when you answer or interact anonymously.
 
-Yakku can internally link your anonymous activity to your account. We do this only to run the Service, keep voting fair, prevent abuse, investigate reports, provide support and meet legal obligations (see Section 6).
+Yakku can internally link your anonymous activity to your account. We do this only to run the Service, keep answering fair, prevent abuse, investigate reports, provide support and meet legal obligations (see Section 6).
 
 ### 3.3 Content you create
 
 Questions, answer options and cards you create, cards you save, and your responses to Checks.
 
-### 3.4 Votes and answers you give
+### 3.4 Answers you give
 
-Your votes, any answers you write, and any reasons you give for your choice — on other people’s cards, on Checks, and on other users’ “Who you are” cards.
+The options you choose, any answers you write, and any reasons you give for your choice — on other people’s cards, on Checks, and on other users’ “Who you are” cards.
 
 ### 3.5 Who you are (your Yakku Profile)
 
@@ -50,9 +50,9 @@ Your Yakku Profile is built from the “Who you are” card. Friends each pick u
 - The people who answered about you are **not identified** to you or to other users.
 - These answers are the opinions of other users, not statements by Yakku. You can report any answer you receive, and we remove answers that break our Terms of Service.
 
-### 3.6 Voters and web sign-up
+### 3.6 Web answers and sign-up
 
-People can open a shared card and vote on our website without registering. For these voters we process the vote, any answer or reason they write, a session token, browser cookies or browser storage, and their IP address. Voters who want to see their score, ask their own question or receive ask backs sign up with their phone number as described in Section 3.1. Signing up does not reveal to anyone how they voted.
+People can open a shared card and answer on our website without registering. For these people we process the option they choose, any answer or reason they write, a session token, browser cookies or browser storage, and their IP address. Those who want to see their score, ask their own question or receive ask backs sign up with their phone number as described in Section 3.1. Signing up does not reveal to anyone how they answered.
 
 ### 3.7 Device, usage and diagnostic information
 
@@ -64,7 +64,7 @@ If you write to us, we keep your message and contact details to respond.
 
 ### 3.9 Your private guess
 
-Before you share a card, you guess how your friends will answer. We store your guess to show you how it compares with their votes. Your guess is never shown to your friends or anyone else.
+Before you share a card, you guess how your friends will answer. We store your guess to show you how it compares with their answers. Your guess is never shown to your friends or anyone else.
 
 ### 3.10 Ask back chats
 
@@ -88,13 +88,13 @@ We use personal data only for these purposes:
 
 - Creating your account and verifying your phone number.
 - Showing your anonymous identity instead of your real identity to other users.
-- Letting you create, share, vote on and save cards, make your guess, take part in Checks, and queue questions for Community.
+- Letting you create, share, answer and save cards, make your guess, take part in Checks, and queue questions for Community.
 - Building and displaying your Yakku Profile to you.
 - Showing results and insights. Some insights compare your card with all cards of the same type on Yakku; these comparisons use combined figures and never identify anyone.
 - Delivering ask back messages and enforcing chat limits.
 - Processing payments, unlocking what you bought, and keeping records of transactions.
 - Sending OTPs, account and security messages, and notifications about your cards, results, ask backs and Community opening by push notification, SMS and WhatsApp.
-- Keeping voting fair, preventing duplicate votes, fake accounts, spam and abuse.
+- Keeping answering fair, preventing duplicate answers, fake accounts, spam and abuse.
 - Reviewing reports and enforcing our Terms of Service.
 - Fixing bugs, understanding how features are used and improving the Service.
 - Handling account deletion and privacy requests.
@@ -105,7 +105,7 @@ We process your data on the basis of your consent, which you give when you regis
 ## 5. Anonymity: what it means and its limits
 
 - Other users see your **anonymous Yakku identity**, not your phone number.
-- The person who created a card does not see which voter chose which answer, and a profile owner does not see who answered about them.
+- The person who created a card does not see which person chose which answer, and a profile owner does not see who answered about them.
 - In ask back chats, neither person sees the other’s name or number. Paying for a pass never reveals who anyone is.
 - Anonymity is **not absolute**. Yakku can link activity to an account internally, and we may disclose the account behind anonymous activity where the law requires it (see Section 6).
 - Others may sometimes guess who you are from what you write or from the context of a small friend group. Do not include your own or anyone else’s phone number, address or other identifying or sensitive details in questions, answers, reasons or messages.
@@ -146,8 +146,8 @@ Our database and servers are hosted in **Singapore**. Some of our providers may 
 ## 8. How long we keep data
 
 - **Account and profile data:** while your account is active, then deleted as described in Section 9.
-- **Cards, guesses, votes, answers and ask back chats:** until you delete the card or your account.
-- **Voters who don’t sign up:** sessions expire after about 15 days. Their votes and answers stay part of the card they were given on until that card is deleted.
+- **Cards, guesses, answers and ask back chats:** until you delete the card or your account.
+- **People who answer without signing up:** sessions expire after about 15 days. Their answers stay part of the card they were given on until that card is deleted.
 - **Community queue:** “Notify me” requests and queued questions, until Community opens, you remove them, or you delete your account.
 - **Transaction records:** kept with your phone number in encrypted form for as long as tax and accounting laws require, even after your account is deleted (see Section 9.2).
 - **Logs and security records:** kept for a limited period for security, fraud prevention and legal compliance.
@@ -163,14 +163,14 @@ Our database and servers are hosted in **Singapore**. Some of our providers may 
 ### 9.2 What happens next
 
 - Your account enters a **30-day pending deletion period**. If you sign in during this period, deletion is cancelled.
-- After 30 days, we permanently delete your account information, your anonymous name, your cards, guesses, Yakku Profile, ask back chats, queued Community questions, and the votes, answers and reasons you gave on other users’ cards.
+- After 30 days, we permanently delete your account information, your anonymous name, your cards, guesses, Yakku Profile, ask back chats, queued Community questions, and the answers and reasons you gave on other users’ cards.
 - **What we keep:** your phone number, in encrypted form, together with records of your purchases (plan, amount, date, transaction ID and payment status). We keep these only to meet tax, accounting and legal obligations and to handle refunds or payment disputes, and only for as long as those laws require. They are not linked to your Yakku activity, and we do not use them to contact you or for any other purpose.
 - We may also keep limited log records where needed for security, fraud prevention or legal obligations, only for as long as necessary.
 - Deleting your account does not refund passes you have bought.
 
 ## 10. Cookies and browser storage
 
-Our website uses essential cookies and browser storage only to run voting, sign-up and sessions on the web. We do not use advertising cookies. Blocking cookies may stop web voting from working.
+Our website uses essential cookies and browser storage only to run answering, sign-up and sessions on the web. We do not use advertising cookies. Blocking cookies may stop answering on the web from working.
 
 ## 11. Security
 

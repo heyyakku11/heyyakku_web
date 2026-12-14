@@ -42,7 +42,7 @@ function copyThenOpen(url: string, target: string, message: string) {
 }
 
 function shareWhatsApp(url: string, question: string) {
-  openTab(`https://wa.me/?text=${encodeURIComponent(`${question}\n\nVote here: ${url}`)}`);
+  openTab(`https://wa.me/?text=${encodeURIComponent(`${question}\n\nAnswer here: ${url}`)}`);
 }
 
 function shareFacebook(url: string) {

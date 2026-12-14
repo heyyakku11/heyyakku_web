@@ -245,11 +245,11 @@ export function CardResult() {
           {result.question}
         </h1>
         <p style={{ margin: 0, color: ck.muted, fontSize: 15, lineHeight: 1.4 }}>
-          Voting is still on, so there is no result yet. Cast your vote and check back when it ends.
+          This card is still open, so there is no result yet. Add your answer and check back when it ends.
         </p>
         <div style={{ flex: 1 }} />
         <Link to={`/vote?share_code=${encodeURIComponent(result.shareCode)}`} style={primaryButton}>
-          Vote now
+          Answer now
         </Link>
       </Page>
     );
@@ -270,7 +270,7 @@ export function CardResult() {
 
       {!result.resultsAvailable && (
         <p style={{ margin: 0, color: ck.muted, fontSize: 15, lineHeight: 1.4 }}>
-          Voting ended, but not enough people voted to show a result.
+          Answering has ended, but not enough people answered to show a result.
         </p>
       )}
 

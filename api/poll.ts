@@ -89,7 +89,7 @@ export function renderPreviewHtml(opts: {
   const description = !poll
     ? 'Create and answer anonymous polls on Yakku.'
     : poll.status === 'active'
-      ? 'Cast your anonymous vote on Yakku. Tap to see the options.'
+      ? 'Answer anonymously on Yakku. Tap to see the options.'
       : 'See this poll on Yakku.';
   const image = poll?.imageUrl ?? `${siteUrl}${DEFAULT_IMAGE_PATH}`;
   const imageAlt = poll ? `Yakku poll: ${truncate(poll.question, 100)}` : 'Yakku anonymous polling';
@@ -119,7 +119,7 @@ export function renderPreviewHtml(opts: {
 </head>
 <body>
 <h1>${e(title)}</h1>
-<p><a href="${e(target)}">${poll ? 'Open the poll and vote' : 'Go to Yakku'}</a></p>
+<p><a href="${e(target)}">${poll ? 'Open the poll and answer' : 'Go to Yakku'}</a></p>
 </body>
 </html>`;
 }
