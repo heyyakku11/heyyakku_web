@@ -22,7 +22,7 @@ export interface SeoPage {
   lastModified?: string;
 }
 
-const HOME_TITLE = 'Yakku — Anonymous Polling for Gen Z';
+const HOME_TITLE = 'Yakku — Ask friends anonymously';
 const HOME_DESCRIPTION =
   'Engage in anonymous polling with Yakku, designed for Gen Z to create and share polls effortlessly, ensuring honest feedback without revealing identities.';
 
